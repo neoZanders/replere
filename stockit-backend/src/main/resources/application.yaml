@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: stockit-backend
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/stockit
+    username: stockit
+    password: stockit
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
