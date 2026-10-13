@@ -55,10 +55,6 @@ dependencies {
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-tasks.named('test') {
-	useJUnitPlatform()
-}
-
 spotless {
 	java {
 		googleJavaFormat()
@@ -74,4 +70,42 @@ spotless {
 		trimTrailingWhitespace()
 		endWithNewline()
 	}
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+
+tasks.register('nukeDb', Exec) {
+	group = 'database'
+	description = 'Drops and recreates the local StockIt database schema'
+
+	def dbService = 'postgres'
+	def dbName = 'stockit'
+	def dbUser = 'stockit'
+
+	doFirst {
+		if (dbName != 'stockit') {
+			throw new GradleException(
+					"Refusing to nuke unexpected database: ${dbName}"
+			)
+		}
+
+		println "WARNING: Nuking local database '${dbName}'..."
+	}
+
+	commandLine(
+			'docker',
+			'compose',
+			'exec',
+			'-T',
+			dbService,
+			'psql',
+			'-U',
+			dbUser,
+			'-d',
+			dbName,
+			'-c',
+			'DROP SCHEMA public CASCADE; CREATE SCHEMA public;'
+	)
 }

@@ -41,6 +41,11 @@ public class ApiResponseAssertions {
     return this;
   }
 
+  public ApiResponseAssertions assertConflict() {
+    response.statusCode(409);
+    return this;
+  }
+
   public <T> ApiResponseAssertions body(String jsonPath, Matcher<? super T> matcher) {
     response.body(jsonPath, matcher);
     return this;

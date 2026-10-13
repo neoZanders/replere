@@ -5,3 +5,11 @@ spring:
 
   flyway:
     enabled: true
+
+app:
+  jwt:
+    secret: "VGhpcy1pcy1hLXRlc3Qtb25seS0zMi1ieXRlLXNlY3JldC1rZXkh"
+    access-token-ttl: 15m
+    refresh-token-ttl: 30d
+    issuer: stockit-test
+    audience: stockit-api

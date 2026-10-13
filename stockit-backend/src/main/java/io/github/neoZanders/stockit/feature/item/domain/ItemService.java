@@ -4,7 +4,7 @@ import io.github.neoZanders.stockit.common.error.Error;
 import io.github.neoZanders.stockit.common.error.ErrorCode;
 import io.github.neoZanders.stockit.common.result.Result;
 import io.github.neoZanders.stockit.common.result.TransactionalResult;
-import io.github.neoZanders.stockit.feature.item.persistance.ItemRepository;
+import io.github.neoZanders.stockit.feature.item.persistence.ItemRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
