@@ -9,18 +9,18 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @TestConfiguration(proxyBeanMethods = false)
 public class IntegrationTestConfiguration {
-    @Bean
-    @ServiceConnection
-    @SuppressWarnings("resource")
-    PostgreSQLContainer postgresContainer() {
-        return new PostgreSQLContainer("postgres:17-alpine")
-                .withDatabaseName("stockit_test")
-                .withUsername("stockit")
-                .withPassword("stockit");
-    }
+  @Bean
+  @ServiceConnection
+  @SuppressWarnings("resource")
+  PostgreSQLContainer postgresContainer() {
+    return new PostgreSQLContainer("postgres:17-alpine")
+        .withDatabaseName("stockit_test")
+        .withUsername("stockit")
+        .withPassword("stockit");
+  }
 
-    @Bean
-    DatabaseCleaner databaseCleaner(JdbcTemplate jdbcTemplate) {
-        return new DatabaseCleaner(jdbcTemplate);
-    }
+  @Bean
+  DatabaseCleaner databaseCleaner(JdbcTemplate jdbcTemplate) {
+    return new DatabaseCleaner(jdbcTemplate);
+  }
 }

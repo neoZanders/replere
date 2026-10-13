@@ -4,17 +4,17 @@ import io.restassured.response.Response;
 
 public class ApiResponse {
 
-    private final Response response;
+  private final Response response;
 
-    public ApiResponse(Response response) {
-        this.response = response;
-    }
+  public ApiResponse(Response response) {
+    this.response = response;
+  }
 
-    public ApiResponseAssertions then() {
-        return new ApiResponseAssertions(response.then());
-    }
+  public ApiResponseAssertions then() {
+    return new ApiResponseAssertions(response.then());
+  }
 
-    public Response raw() {
-        return response;
-    }
+  public Response raw() {
+    return response;
+  }
 }

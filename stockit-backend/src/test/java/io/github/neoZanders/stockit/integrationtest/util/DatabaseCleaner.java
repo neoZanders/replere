@@ -1,57 +1,51 @@
 package io.github.neoZanders.stockit.integrationtest.util;
 
-import org.springframework.jdbc.core.JdbcTemplate;
-
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 public class DatabaseCleaner {
 
-    private static final String TEST_DATABASE_NAME = "stockit_test";
+  private static final String TEST_DATABASE_NAME = "stockit_test";
 
-    private final JdbcTemplate jdbcTemplate;
+  private final JdbcTemplate jdbcTemplate;
 
-    public DatabaseCleaner(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
-    }
+  public DatabaseCleaner(JdbcTemplate jdbcTemplate) {
+    this.jdbcTemplate = jdbcTemplate;
+  }
 
-    public void clean() {
-        ensureTestDatabase();
+  public void clean() {
+    ensureTestDatabase();
 
-        List<String> tables = jdbcTemplate.queryForList("""
+    List<String> tables =
+        jdbcTemplate.queryForList(
+            """
                 SELECT tablename
                 FROM pg_tables
                 WHERE schemaname = 'public'
                   AND tablename <> 'flyway_schema_history'
-                """, String.class);
+                """,
+            String.class);
 
-        if (tables.isEmpty()) {
-            return;
-        }
-
-        String tableNames = tables.stream()
-                .map(this::qualifiedTableName)
-                .collect(Collectors.joining(", "));
-
-        jdbcTemplate.execute(
-                "TRUNCATE TABLE " + tableNames + " RESTART IDENTITY CASCADE"
-        );
+    if (tables.isEmpty()) {
+      return;
     }
 
-    private void ensureTestDatabase() {
-        String databaseName = jdbcTemplate.queryForObject(
-                "SELECT current_database()",
-                String.class
-        );
+    String tableNames =
+        tables.stream().map(this::qualifiedTableName).collect(Collectors.joining(", "));
 
-        if (!TEST_DATABASE_NAME.equals(databaseName)) {
-            throw new IllegalStateException(
-                    "Refusing to clean non-test database: " + databaseName
-            );
-        }
-    }
+    jdbcTemplate.execute("TRUNCATE TABLE " + tableNames + " RESTART IDENTITY CASCADE");
+  }
 
-    private String qualifiedTableName(String tableName) {
-        return "\"public\".\"" + tableName.replace("\"", "\"\"") + "\"";
+  private void ensureTestDatabase() {
+    String databaseName = jdbcTemplate.queryForObject("SELECT current_database()", String.class);
+
+    if (!TEST_DATABASE_NAME.equals(databaseName)) {
+      throw new IllegalStateException("Refusing to clean non-test database: " + databaseName);
     }
+  }
+
+  private String qualifiedTableName(String tableName) {
+    return "\"public\".\"" + tableName.replace("\"", "\"\"") + "\"";
+  }
 }

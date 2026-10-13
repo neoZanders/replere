@@ -5,7 +5,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class TestAuthentication {
 
-    public String authorizationHeaderFor() {
-        return "Bearer ";
-    }
+  public String authorizationHeaderFor() {
+    return "Bearer ";
+  }
 }

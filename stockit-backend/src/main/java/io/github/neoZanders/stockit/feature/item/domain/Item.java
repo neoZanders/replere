@@ -11,22 +11,22 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class Item {
 
-    @Id
-    @Column
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+  @Id
+  @Column
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    @Column(unique = true, updatable = false, insertable = false)
-    private String name;
+  @Column(unique = true, updatable = false, insertable = false)
+  private String name;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "measurement_type")
-    private MeasurementType measurementType;
+  @Enumerated(EnumType.STRING)
+  @Column(name = "measurement_type")
+  private MeasurementType measurementType;
 
-    public static Item of(String name, MeasurementType measurementType) {
-        Item item = new Item();
-        item.name = name;
-        item.measurementType = measurementType;
-        return item;
-    }
+  public static Item of(String name, MeasurementType measurementType) {
+    Item item = new Item();
+    item.name = name;
+    item.measurementType = measurementType;
+    return item;
+  }
 }

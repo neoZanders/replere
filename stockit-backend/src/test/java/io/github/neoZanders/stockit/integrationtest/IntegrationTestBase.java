@@ -14,44 +14,39 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT
-)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 @Import(IntegrationTestConfiguration.class)
 public abstract class IntegrationTestBase {
 
-    @LocalServerPort
-    private int port;
+  @LocalServerPort private int port;
 
-    @Autowired
-    private DatabaseCleaner databaseCleaner;
+  @Autowired private DatabaseCleaner databaseCleaner;
 
-    @Autowired
-    private TestAuthentication testAuthentication;
+  @Autowired private TestAuthentication testAuthentication;
 
-    private RequestSpecification baseRequestSpecification;
+  private RequestSpecification baseRequestSpecification;
 
-    @BeforeEach
-    void setUpIntegrationTest() {
-        databaseCleaner.clean();
+  @BeforeEach
+  void setUpIntegrationTest() {
+    databaseCleaner.clean();
 
-        baseRequestSpecification = new RequestSpecBuilder()
-                .setBaseUri("http://localhost")
-                .setPort(port)
-                .setBasePath("/api")
-                .setContentType(ContentType.JSON)
-                .build();
-    }
+    baseRequestSpecification =
+        new RequestSpecBuilder()
+            .setBaseUri("http://localhost")
+            .setPort(port)
+            .setBasePath("/api")
+            .setContentType(ContentType.JSON)
+            .build();
+  }
 
-    protected ApiRequest asUser() {
-        return new ApiRequest(
-                baseRequestSpecification,
-                null // Later: testAuthentication.authorizationHeaderFor(user)
+  protected ApiRequest asUser() {
+    return new ApiRequest(
+        baseRequestSpecification, null // Later: testAuthentication.authorizationHeaderFor(user)
         );
-    }
+  }
 
-    protected ApiRequest asGuest() {
-        return new ApiRequest(baseRequestSpecification, null);
-    }
+  protected ApiRequest asGuest() {
+    return new ApiRequest(baseRequestSpecification, null);
+  }
 }

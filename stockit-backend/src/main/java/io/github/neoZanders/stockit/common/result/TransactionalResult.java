@@ -1,184 +1,132 @@
 package io.github.neoZanders.stockit.common.result;
 
 import io.github.neoZanders.stockit.common.error.Error;
-import org.springframework.transaction.NoTransactionException;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
-
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import org.springframework.transaction.NoTransactionException;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 public final class TransactionalResult<T> implements Result<T> {
 
-    private final Result<T> result;
+  private final Result<T> result;
 
-    private TransactionalResult(Result<T> result) {
-        this.result = Objects.requireNonNull(
-                result,
-                "Result must not be null"
-        );
+  private TransactionalResult(Result<T> result) {
+    this.result = Objects.requireNonNull(result, "Result must not be null");
+  }
+
+  public static <T> TransactionalResult<T> ok(T value) {
+    return new TransactionalResult<>(Result.ok(value));
+  }
+
+  public static TransactionalResult<Void> ok() {
+    return new TransactionalResult<>(Result.ok());
+  }
+
+  public static <T> TransactionalResult<T> error(Error error) {
+    return new TransactionalResult<>(Result.error(error));
+  }
+
+  public static <T> TransactionalResult<T> error(Collection<? extends Error> errors) {
+    return new TransactionalResult<>(Result.error(errors));
+  }
+
+  public static <T> TransactionalResult<T> error(Error... errors) {
+    return new TransactionalResult<>(Result.error(errors));
+  }
+
+  public static <T> TransactionalResult<T> rollbackFor(Error error) {
+    markRollbackOnly();
+
+    return new TransactionalResult<>(Result.error(error));
+  }
+
+  public static <T> TransactionalResult<T> rollbackFor(Collection<? extends Error> errors) {
+    markRollbackOnly();
+
+    return new TransactionalResult<>(Result.error(errors));
+  }
+
+  public static <T> TransactionalResult<T> rollbackFor(Error... errors) {
+    markRollbackOnly();
+
+    return new TransactionalResult<>(Result.error(errors));
+  }
+
+  private static void markRollbackOnly() {
+    try {
+      TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+    } catch (NoTransactionException exception) {
+      throw new IllegalStateException(
+          "TransactionalResult.rollbackFor() " + "requires an active Spring transaction",
+          exception);
     }
+  }
 
-    public static <T> TransactionalResult<T> ok(T value) {
-        return new TransactionalResult<>(
-                Result.ok(value)
-        );
-    }
+  @Override
+  public boolean isOk() {
+    return result.isOk();
+  }
 
-    public static TransactionalResult<Void> ok() {
-        return new TransactionalResult<>(
-                Result.ok()
-        );
-    }
+  @Override
+  public boolean isError() {
+    return result.isError();
+  }
 
-    public static <T> TransactionalResult<T> error(Error error) {
-        return new TransactionalResult<>(
-                Result.error(error)
-        );
-    }
+  @Override
+  public T getValue() {
+    return result.getValue();
+  }
 
-    public static <T> TransactionalResult<T> error(
-            Collection<? extends Error> errors
-    ) {
-        return new TransactionalResult<>(
-                Result.error(errors)
-        );
-    }
+  @Override
+  public Error getError() {
+    return result.getError();
+  }
 
-    public static <T> TransactionalResult<T> error(
-            Error... errors
-    ) {
-        return new TransactionalResult<>(
-                Result.error(errors)
-        );
-    }
+  @Override
+  public List<Error> getErrors() {
+    return result.getErrors();
+  }
 
-    public static <T> TransactionalResult<T> rollbackFor(
-            Error error
-    ) {
-        markRollbackOnly();
+  @Override
+  public <R> TransactionalResult<R> map(Function<? super T, ? extends R> mapper) {
+    return new TransactionalResult<>(result.map(mapper));
+  }
 
-        return new TransactionalResult<>(
-                Result.error(error)
-        );
-    }
+  @Override
+  public <R> TransactionalResult<R> flatMap(Function<? super T, Result<R>> mapper) {
+    return new TransactionalResult<>(result.flatMap(mapper));
+  }
 
-    public static <T> TransactionalResult<T> rollbackFor(
-            Collection<? extends Error> errors
-    ) {
-        markRollbackOnly();
+  @Override
+  public TransactionalResult<T> then(Consumer<? super T> consumer) {
+    result.then(consumer);
+    return this;
+  }
 
-        return new TransactionalResult<>(
-                Result.error(errors)
-        );
-    }
+  @Override
+  public TransactionalResult<T> onError(Consumer<? super List<Error>> consumer) {
+    result.onError(consumer);
+    return this;
+  }
 
-    public static <T> TransactionalResult<T> rollbackFor(
-            Error... errors
-    ) {
-        markRollbackOnly();
+  @Override
+  public <R> R fold(
+      Function<? super T, ? extends R> onSuccess,
+      Function<? super List<Error>, ? extends R> onError) {
+    return result.fold(onSuccess, onError);
+  }
 
-        return new TransactionalResult<>(
-                Result.error(errors)
-        );
-    }
+  @Override
+  public T orElse(T fallback) {
+    return result.orElse(fallback);
+  }
 
-    private static void markRollbackOnly() {
-        try {
-            TransactionAspectSupport
-                    .currentTransactionStatus()
-                    .setRollbackOnly();
-        } catch (NoTransactionException exception) {
-            throw new IllegalStateException(
-                    "TransactionalResult.rollbackFor() "
-                            + "requires an active Spring transaction",
-                    exception
-            );
-        }
-    }
-
-    @Override
-    public boolean isOk() {
-        return result.isOk();
-    }
-
-    @Override
-    public boolean isError() {
-        return result.isError();
-    }
-
-    @Override
-    public T getValue() {
-        return result.getValue();
-    }
-
-    @Override
-    public Error getError() {
-        return result.getError();
-    }
-
-    @Override
-    public List<Error> getErrors() {
-        return result.getErrors();
-    }
-
-    @Override
-    public <R> TransactionalResult<R> map(
-            Function<? super T, ? extends R> mapper
-    ) {
-        return new TransactionalResult<>(
-                result.map(mapper)
-        );
-    }
-
-    @Override
-    public <R> TransactionalResult<R> flatMap(
-            Function<? super T, Result<R>> mapper
-    ) {
-        return new TransactionalResult<>(
-                result.flatMap(mapper)
-        );
-    }
-
-    @Override
-    public TransactionalResult<T> then(
-            Consumer<? super T> consumer
-    ) {
-        result.then(consumer);
-        return this;
-    }
-
-    @Override
-    public TransactionalResult<T> onError(
-            Consumer<? super List<Error>> consumer
-    ) {
-        result.onError(consumer);
-        return this;
-    }
-
-    @Override
-    public <R> R fold(
-            Function<? super T, ? extends R> onSuccess,
-            Function<? super List<Error>, ? extends R> onError
-    ) {
-        return result.fold(
-                onSuccess,
-                onError
-        );
-    }
-
-    @Override
-    public T orElse(T fallback) {
-        return result.orElse(fallback);
-    }
-
-    @Override
-    public T orElseGet(
-            Supplier<? extends T> supplier
-    ) {
-        return result.orElseGet(supplier);
-    }
+  @Override
+  public T orElseGet(Supplier<? extends T> supplier) {
+    return result.orElseGet(supplier);
+  }
 }

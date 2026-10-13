@@ -11,27 +11,21 @@ import org.springframework.web.method.support.ModelAndViewContainer;
 
 @Component
 @RequiredArgsConstructor
-public final class ErrorMapperArgumentResolver
-        implements HandlerMethodArgumentResolver {
+public final class ErrorMapperArgumentResolver implements HandlerMethodArgumentResolver {
 
-    private final ErrorMapper errorMapper;
+  private final ErrorMapper errorMapper;
 
-    @Override
-    public boolean supportsParameter(
-            MethodParameter parameter
-    ) {
-        return parameter
-                .getParameterType()
-                .equals(ErrorMapper.class);
-    }
+  @Override
+  public boolean supportsParameter(MethodParameter parameter) {
+    return parameter.getParameterType().equals(ErrorMapper.class);
+  }
 
-    @Override
-    public Object resolveArgument(
-            MethodParameter parameter,
-            ModelAndViewContainer mavContainer,
-            NativeWebRequest webRequest,
-            WebDataBinderFactory binderFactory
-    ) {
-        return errorMapper;
-    }
+  @Override
+  public Object resolveArgument(
+      MethodParameter parameter,
+      ModelAndViewContainer mavContainer,
+      NativeWebRequest webRequest,
+      WebDataBinderFactory binderFactory) {
+    return errorMapper;
+  }
 }
