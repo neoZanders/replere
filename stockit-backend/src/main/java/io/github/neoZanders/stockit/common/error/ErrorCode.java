@@ -17,6 +17,7 @@ public enum ErrorCode {
   INVALID_REFRESH_TOKEN("Invalid refresh token", HttpStatus.UNAUTHORIZED),
   ITEM_ALREADY_EXISTS("Item already exists", HttpStatus.CONFLICT),
   ITEM_NOT_FOUND("Item not found", HttpStatus.NOT_FOUND),
+  PANTRY_ITEM_NOT_FOUND("Pantry item not found", HttpStatus.NOT_FOUND),
   REFRESH_TOKEN_EXPIRED("Refresh token expired", HttpStatus.UNAUTHORIZED),
   REFRESH_TOKEN_NOT_FOUND("Refresh token not found", HttpStatus.UNAUTHORIZED),
   REFRESH_TOKEN_REVOKED("Refresh token revoked", HttpStatus.UNAUTHORIZED),

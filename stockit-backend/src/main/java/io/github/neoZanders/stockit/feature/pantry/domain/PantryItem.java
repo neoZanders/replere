@@ -43,4 +43,8 @@ public class PantryItem {
     pantryItem.quantity = quantity;
     return pantryItem;
   }
+
+  public void adjustQuantity(BigDecimal adjustmentQuantity) {
+    this.setQuantity(quantity.add(adjustmentQuantity));
+  }
 }

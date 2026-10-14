@@ -56,6 +56,25 @@ public final class TransactionalResult<T> implements Result<T> {
     return new TransactionalResult<>(Result.error(errors));
   }
 
+  public static <T> TransactionalResult<T> from(Result<T> result) {
+    if (result instanceof TransactionalResult<?> transactionalResult) {
+      @SuppressWarnings("unchecked")
+      TransactionalResult<T> typed = (TransactionalResult<T>) transactionalResult;
+
+      if (typed.isError()) {
+        markRollbackOnly();
+      }
+
+      return typed;
+    }
+
+    if (result.isError()) {
+      markRollbackOnly();
+    }
+
+    return new TransactionalResult<>(result);
+  }
+
   private static void markRollbackOnly() {
     try {
       TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();

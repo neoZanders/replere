@@ -6,6 +6,7 @@ import io.github.neoZanders.stockit.common.web.PageResponse;
 import io.github.neoZanders.stockit.feature.auth.security.currentuser.CurrentUser;
 import io.github.neoZanders.stockit.feature.pantry.api.request.CreatePantryItemRequest;
 import io.github.neoZanders.stockit.feature.pantry.api.request.SetPantryItemRequest;
+import io.github.neoZanders.stockit.feature.pantry.api.request.UpdatePantryItemRequest;
 import io.github.neoZanders.stockit.feature.pantry.api.response.PantryItemResponse;
 import io.github.neoZanders.stockit.feature.pantry.domain.PantryService;
 import lombok.RequiredArgsConstructor;
@@ -26,8 +27,8 @@ public class PantryController {
   }
 
   @PostMapping("/items")
-  HttpResponse<PantryItemResponse> setPantryItem(
-      CreatePantryItemRequest createPantryItemRequest,
+  HttpResponse<PantryItemResponse> createPantryItem(
+      @RequestBody CreatePantryItemRequest createPantryItemRequest,
       CurrentUser currentUser,
       ErrorMapper errorMapper) {
     return HttpResponse.fromResult(
@@ -36,11 +37,29 @@ public class PantryController {
 
   @PutMapping("/items/{item-id}")
   HttpResponse<PantryItemResponse> setPantryItem(
-      @PathVariable Long itemId,
-      SetPantryItemRequest setPantryItemRequest,
+      @PathVariable("item-id") Long itemId,
+      @RequestBody SetPantryItemRequest setPantryItemRequest,
       CurrentUser currentUser,
       ErrorMapper errorMapper) {
     return HttpResponse.fromResult(
         pantryService.setPantryItem(itemId, setPantryItemRequest, currentUser), errorMapper);
+  }
+
+  @PatchMapping("/items/{item-id}")
+  HttpResponse<PantryItemResponse> updatePantryItem(
+      @PathVariable("item-id") Long itemId,
+      @RequestBody UpdatePantryItemRequest updatePantryItemRequest,
+      CurrentUser currentUser,
+      ErrorMapper errorMapper) {
+    return HttpResponse.fromResult(
+        pantryService.updatePantryItemQuantity(itemId, updatePantryItemRequest, currentUser),
+        errorMapper);
+  }
+
+  @DeleteMapping("/items/{item-id}")
+  HttpResponse<Void> deletePantryItem(
+      @PathVariable("item-id") Long itemId, CurrentUser currentUser, ErrorMapper errorMapper) {
+    return HttpResponse.fromResult(
+        pantryService.deletePantryItem(itemId, currentUser), errorMapper);
   }
 }

@@ -1,6 +1,5 @@
 package io.github.neoZanders.stockit.feature.pantry.persistence;
 
-import io.github.neoZanders.stockit.feature.item.domain.Item;
 import io.github.neoZanders.stockit.feature.pantry.domain.PantryItem;
 import java.util.Optional;
 import java.util.UUID;
@@ -19,5 +18,5 @@ public interface PantryItemRepository extends JpaRepository<PantryItem, Long> {
     """)
   Page<PantryItem> findAllByUserId(UUID userId, Pageable pageable);
 
-  Optional<PantryItem> findByUserIdAndItem(UUID userId, Item item);
+  Optional<PantryItem> findByUserIdAndItemId(UUID userId, Long itemId);
 }

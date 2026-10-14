@@ -1,5 +1,6 @@
 package io.github.neoZanders.stockit.integrationtest;
 
+import io.github.neoZanders.stockit.feature.user.domain.User;
 import io.github.neoZanders.stockit.integrationtest.config.IntegrationTestConfiguration;
 import io.github.neoZanders.stockit.integrationtest.util.ApiRequest;
 import io.github.neoZanders.stockit.integrationtest.util.DatabaseCleaner;
@@ -40,10 +41,9 @@ public abstract class IntegrationTestBase {
             .build();
   }
 
-  protected ApiRequest asUser() {
+  protected ApiRequest asUser(User user) {
     return new ApiRequest(
-        baseRequestSpecification, null // Later: testAuthentication.authorizationHeaderFor(user)
-        );
+        baseRequestSpecification, testAuthentication.authorizationHeaderFor(user));
   }
 
   protected ApiRequest asGuest() {

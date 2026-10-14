@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @Entity
 @Table(name = "items")
 @Getter
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Item {
 
   @Id
@@ -16,7 +16,7 @@ public class Item {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  @Column(unique = true, updatable = false, insertable = false)
+  @Column(nullable = false, unique = true, updatable = false)
   private String name;
 
   @Enumerated(EnumType.STRING)
