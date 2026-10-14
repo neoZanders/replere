@@ -18,22 +18,27 @@ public class ItemService {
   private final ItemRepository itemRepository;
 
   @Transactional
-  public TransactionalResult<Item> createItem(String name, MeasurementType measurementType) {
-    if (itemRepository.existsByNameIgnoreCase(name)) {
-      return TransactionalResult.error(Error.of(ErrorCode.ITEM_ALREADY_EXISTS));
+  public TransactionalResult<Item> ensureItem(String name, MeasurementType measurementType) {
+    var maybeItem = itemRepository.findByNameIgnoreCase(name);
+    if (maybeItem.isPresent()) {
+      Item item = maybeItem.get();
+
+      return item.getMeasurementType().equals(measurementType)
+          ? TransactionalResult.ok(item)
+          : TransactionalResult.rollbackFor(Error.of(ErrorCode.CONFLICTING_MEASUREMENT_TYPES));
     }
 
-    return TransactionalResult.ok(Item.of(name, measurementType));
+    return TransactionalResult.ok(itemRepository.save(Item.of(name, measurementType)));
   }
 
-  Result<Item> getItem(Long itemId) {
+  public Result<Item> getItem(Long itemId) {
     return itemRepository
         .findById(itemId)
         .map(Result::ok)
         .orElse(Result.error(Error.of(ErrorCode.ITEM_NOT_FOUND)));
   }
 
-  Result<Page<Item>> getItems(Pageable pageable) {
+  public Result<Page<Item>> getItems(Pageable pageable) {
     return Result.ok(itemRepository.findAll(pageable));
   }
 }

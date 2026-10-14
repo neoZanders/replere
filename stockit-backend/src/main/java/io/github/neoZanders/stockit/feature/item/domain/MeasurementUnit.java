@@ -1,29 +1,31 @@
 package io.github.neoZanders.stockit.feature.item.domain;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
 
 @AllArgsConstructor
 public enum MeasurementUnit {
-  GRAM(MeasurementType.MASS, "g", 1.0),
-  KILOGRAM(MeasurementType.MASS, "kg", 1000.0),
+  GRAM(MeasurementType.MASS, new BigDecimal("1")),
 
-  MILLILITER(MeasurementType.VOLUME, "ml", 1.0),
-  DECILITER(MeasurementType.VOLUME, "dl", 100.0),
-  LITER(MeasurementType.VOLUME, "l", 1000.0),
+  KILOGRAM(MeasurementType.MASS, new BigDecimal("1000")),
 
-  PIECE(MeasurementType.COUNT, "pc", 1.0);
+  MILLILITER(MeasurementType.VOLUME, new BigDecimal("1")),
 
-  @Getter private final MeasurementType type;
+  DECILITER(MeasurementType.VOLUME, new BigDecimal("100")),
 
-  @Getter private final String abbreviation;
-  private final double baseUnitMultiplier;
+  LITER(MeasurementType.VOLUME, new BigDecimal("1000")),
 
-  public double toBaseUnit(double quantity) {
-    return quantity * baseUnitMultiplier;
+  PIECE(MeasurementType.COUNT, new BigDecimal("1"));
+
+  public final MeasurementType type;
+  private final BigDecimal baseUnitMultiplier;
+
+  public BigDecimal toBaseUnit(BigDecimal quantity) {
+    return quantity.multiply(baseUnitMultiplier);
   }
 
-  public double fromBaseUnit(double quantity) {
-    return quantity / baseUnitMultiplier;
+  public BigDecimal fromBaseUnit(BigDecimal quantity) {
+    return quantity.divide(baseUnitMultiplier, 3, RoundingMode.HALF_UP);
   }
 }

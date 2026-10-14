@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
 
   // Alphabetical
+  CONFLICTING_MEASUREMENT_TYPES("Item already has another measurement type", HttpStatus.CONFLICT),
   EMAIL_TAKEN("Email already taken", HttpStatus.CONFLICT),
   INSUFFICIENT_QUANTITY("Insufficient quantity", HttpStatus.CONFLICT),
   INVALID_CREDENTIALS("Invalid email or password", HttpStatus.UNAUTHORIZED),
