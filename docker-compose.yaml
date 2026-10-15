@@ -1,18 +1,32 @@
 services:
   postgres:
     image: postgres:17
-    container_name: stockit-postgres
-
-    environment:
-      POSTGRES_DB: stockit
-      POSTGRES_USER: stockit
-      POSTGRES_PASSWORD: stockit
-
+    env_file:
+      - ./stockit-backend/.env.local
     ports:
       - "5432:5432"
-
     volumes:
       - stockit-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./stockit-backend
+    env_file:
+      - ./stockit-backend/.env.local
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   stockit-postgres-data:
