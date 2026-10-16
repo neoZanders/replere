@@ -28,5 +28,17 @@ services:
       postgres:
         condition: service_healthy
 
+  ngrok:
+    image: ngrok/ngrok:latest
+    env_file:
+      - ./stockit-backend/.env.local
+    command:
+      - "http"
+      - "backend:8080"
+    depends_on:
+      - backend
+    ports:
+      - "4040:4040"
+
 volumes:
   stockit-postgres-data:
