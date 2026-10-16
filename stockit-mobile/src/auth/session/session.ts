@@ -2,23 +2,21 @@ let accessToken: string | null = null;
 let sessionExpiredHandler: (() => void) | null = null;
 
 export function getAccessToken(): string | null {
-    return accessToken;
+  return accessToken;
 }
 
 export function setAccessToken(token: string): void {
-    accessToken = token;
+  accessToken = token;
 }
 
 export function clearAccessToken(): void {
-    accessToken = null;
+  accessToken = null;
 }
 
-export function setSessionExpiredHandler(
-    handler: (() => void) | null,
-): void {
-    sessionExpiredHandler = handler;
+export function setSessionExpiredHandler(handler: (() => void) | null): void {
+  sessionExpiredHandler = handler;
 }
 
 export function notifySessionExpired(): void {
-    sessionExpiredHandler?.();
+  sessionExpiredHandler?.();
 }

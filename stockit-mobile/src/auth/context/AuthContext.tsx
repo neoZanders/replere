@@ -1,176 +1,129 @@
-import {
-    createContext,
-    ReactNode,
-    useContext,
-    useEffect,
-    useMemo,
-    useState,
-} from "react";
+import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from "react";
 
 import {
-    login as loginRequest,
-    logout as logoutRequest,
-    register as registerRequest,
+  login as loginRequest,
+  logout as logoutRequest,
+  register as registerRequest,
 } from "../api/authApi";
 
 import { refreshSession } from "@/api/client";
 
-import {
-    clearAccessToken,
-    setAccessToken,
-    setSessionExpiredHandler,
-} from "../session/session";
+import { clearAccessToken, setAccessToken, setSessionExpiredHandler } from "../session/session";
 
-import {
-    getRefreshToken,
-    removeRefreshToken,
-    setRefreshToken,
-} from "../session/tokenStore";
+import { getRefreshToken, removeRefreshToken, setRefreshToken } from "../session/tokenStore";
 
-type AuthStatus =
-    | "loading"
-    | "authenticated"
-    | "unauthenticated";
+type AuthStatus = "loading" | "authenticated" | "unauthenticated";
 
 type AuthContextValue = {
-    status: AuthStatus;
-    login: (
-        email: string,
-        password: string,
-    ) => Promise<void>;
-    register: (
-        email: string,
-        password: string,
-    ) => Promise<void>;
-    logout: () => Promise<void>;
+  status: AuthStatus;
+  login: (email: string, password: string) => Promise<void>;
+  register: (email: string, password: string) => Promise<void>;
+  logout: () => Promise<void>;
 };
 
-const AuthContext =
-    createContext<AuthContextValue | null>(null);
+const AuthContext = createContext<AuthContextValue | null>(null);
 
 type AuthProviderProps = {
-    children: ReactNode;
+  children: ReactNode;
 };
 
-export function AuthProvider({
-                                 children,
-                             }: AuthProviderProps) {
-    const [status, setStatus] =
-        useState<AuthStatus>("loading");
+export function AuthProvider({ children }: AuthProviderProps) {
+  const [status, setStatus] = useState<AuthStatus>("loading");
 
-    useEffect(() => {
-        setSessionExpiredHandler(() => {
-            setStatus("unauthenticated");
-        });
+  useEffect(() => {
+    setSessionExpiredHandler(() => {
+      setStatus("unauthenticated");
+    });
 
-        return () => {
-            setSessionExpiredHandler(null);
-        };
-    }, []);
+    return () => {
+      setSessionExpiredHandler(null);
+    };
+  }, []);
 
-    useEffect(() => {
-        async function restoreSession() {
-            const refreshToken =
-                await getRefreshToken();
+  useEffect(() => {
+    async function restoreSession() {
+      const refreshToken = await getRefreshToken();
 
-            if (!refreshToken) {
-                setStatus("unauthenticated");
-                return;
-            }
+      if (!refreshToken) {
+        setStatus("unauthenticated");
+        return;
+      }
 
-            const accessToken =
-                await refreshSession();
+      const accessToken = await refreshSession();
 
-            if (!accessToken) {
-                setStatus("unauthenticated");
-                return;
-            }
+      if (!accessToken) {
+        setStatus("unauthenticated");
+        return;
+      }
 
-            setStatus("authenticated");
-        }
-
-        restoreSession();
-    }, []);
-
-    async function login(
-        email: string,
-        password: string,
-    ): Promise<void> {
-        const tokens = await loginRequest({
-            email,
-            password,
-        });
-
-        await setRefreshToken(
-            tokens.refreshToken,
-        );
-
-        setAccessToken(tokens.accessToken);
-
-        setStatus("authenticated");
+      setStatus("authenticated");
     }
 
-    async function register(
-        email: string,
-        password: string,
-    ): Promise<void> {
-        const tokens = await registerRequest({
-            email,
-            password,
+    restoreSession();
+  }, []);
+
+  async function login(email: string, password: string): Promise<void> {
+    const tokens = await loginRequest({
+      email,
+      password,
+    });
+
+    await setRefreshToken(tokens.refreshToken);
+
+    setAccessToken(tokens.accessToken);
+
+    setStatus("authenticated");
+  }
+
+  async function register(email: string, password: string): Promise<void> {
+    const tokens = await registerRequest({
+      email,
+      password,
+    });
+
+    await setRefreshToken(tokens.refreshToken);
+
+    setAccessToken(tokens.accessToken);
+
+    setStatus("authenticated");
+  }
+
+  async function logout(): Promise<void> {
+    const refreshToken = await getRefreshToken();
+
+    try {
+      if (refreshToken) {
+        await logoutRequest({
+          refreshToken,
         });
+      }
+    } finally {
+      clearAccessToken();
+      await removeRefreshToken();
 
-        await setRefreshToken(
-            tokens.refreshToken,
-        );
-
-        setAccessToken(tokens.accessToken);
-
-        setStatus("authenticated");
+      setStatus("unauthenticated");
     }
+  }
 
-    async function logout(): Promise<void> {
-        const refreshToken =
-            await getRefreshToken();
+  const value = useMemo(
+    () => ({
+      status,
+      login,
+      register,
+      logout,
+    }),
+    [status],
+  );
 
-        try {
-            if (refreshToken) {
-                await logoutRequest({
-                    refreshToken,
-                });
-            }
-        } finally {
-            clearAccessToken();
-            await removeRefreshToken();
-
-            setStatus("unauthenticated");
-        }
-    }
-
-    const value = useMemo(
-        () => ({
-            status,
-            login,
-            register,
-            logout,
-        }),
-        [status],
-    );
-
-    return (
-        <AuthContext.Provider value={value}>
-            {children}
-        </AuthContext.Provider>
-    );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthContextValue {
-    const context = useContext(AuthContext);
+  const context = useContext(AuthContext);
 
-    if (!context) {
-        throw new Error(
-            "useAuth must be used inside AuthProvider",
-        );
-    }
+  if (!context) {
+    throw new Error("useAuth must be used inside AuthProvider");
+  }
 
-    return context;
+  return context;
 }

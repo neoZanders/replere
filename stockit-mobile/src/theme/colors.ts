@@ -1,15 +1,19 @@
 export const colors = {
-    primary: "#365D46",
+  primary: "#365D46",
+  primarySoft: "#E8EDE3",
 
-    background: "#F7F6F1",
-    surface: "#FFFEFB",
+  background: "#F7F6F1",
+  surface: "#FFFEFB",
 
-    text: "#252E27",
-    textSecondary: "#666D63",
+  text: "#252E27",
+  textSecondary: "#666D63",
 
-    border: "#E4E5DC",
-    primarySoft: "#E8EDE3",
+  border: "#E4E5DC",
 
-    warningSurface: "#F5EBDC",
-    warningText: "#8B5B2B",
+  destructive: "#A34035",
+
+  warning: "#8B5B2B",
+  warningSurface: "#F5EBDC",
+
+  disabled: "#93988F",
 } as const;

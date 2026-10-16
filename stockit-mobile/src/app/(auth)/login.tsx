@@ -1,89 +1,45 @@
-import {
-    useState,
-} from "react";
+import { useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
 
-import {
-    ActivityIndicator,
-    Button,
-    Text,
-    TextInput,
-    View,
-} from "react-native";
-
-import { Link } from "expo-router";
-
-import { useAuth } from "@/auth/context/AuthContext";
-import { getApiErrorMessage } from "@/api/apiError";
+import Button from "@/components/ui/Button";
+import TextField from "@/components/ui/TextField";
 
 export default function LoginScreen() {
-    const { login } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-    const [email, setEmail] =
-        useState("");
+  function handleLogin() {
+    console.log(email, password);
+  }
 
-    const [password, setPassword] =
-        useState("");
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Welcome back</Text>
 
-    const [isSubmitting, setIsSubmitting] =
-        useState(false);
+      <TextField
+        label="Email"
+        value={email}
+        onChangeText={setEmail}
+        placeholder="you@example.com"
+      />
 
-    const [error, setError] =
-        useState<string | null>(null);
+      <TextField label="Password" value={password} onChangeText={setPassword} secureTextEntry />
 
-    async function handleLogin() {
-        try {
-            setIsSubmitting(true);
-            setError(null);
-
-            await login(
-                email.trim(),
-                password,
-            );
-        } catch (error) {
-            setError(
-                getApiErrorMessage(error),
-            );
-        } finally {
-            setIsSubmitting(false);
-        }
-    }
-
-    return (
-        <View>
-            <Text>Log in</Text>
-
-            <TextInput
-                value={email}
-                onChangeText={setEmail}
-                placeholder="Email"
-                autoCapitalize="none"
-                autoCorrect={false}
-                keyboardType="email-address"
-            />
-
-            <TextInput
-                value={password}
-                onChangeText={setPassword}
-                placeholder="Password"
-                secureTextEntry
-            />
-
-            {error && (
-                <Text>{error}</Text>
-            )}
-
-            {isSubmitting ? (
-                <ActivityIndicator />
-            ) : (
-                <Button
-                    title="Log in"
-                    onPress={handleLogin}
-                />
-            )}
-
-            <Link href="../(auth)/register">
-                Create account
-            </Link>
-        </View>
-    );
+      <Button label="Log in" onPress={handleLogin} />
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: "center",
+    padding: 24,
+    gap: 16,
+  },
+
+  title: {
+    fontSize: 28,
+    fontWeight: "700",
+  },
+});

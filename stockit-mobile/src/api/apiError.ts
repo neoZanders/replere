@@ -1,43 +1,36 @@
-import axios from "axios";
+import { isAxiosError } from "axios";
 
 export type ApiErrorItem = {
-    code: string;
-    message: string;
-    field?: string | null;
+  code: string;
+  message: string;
+  field?: string | null;
 };
 
 export type ApiErrorResponse = {
-    status: number;
-    errors: ApiErrorItem[];
+  status: number;
+  errors: ApiErrorItem[];
 };
 
-export function getApiErrors(
-    error: unknown,
-): ApiErrorItem[] {
-    if (
-        axios.isAxiosError<ApiErrorResponse>(error) &&
-        error.response?.data?.errors
-    ) {
-        return error.response.data.errors;
-    }
+export function getApiErrors(error: unknown): ApiErrorItem[] {
+  if (isAxiosError<ApiErrorResponse>(error) && error.response?.data?.errors) {
+    return error.response.data.errors;
+  }
 
-    return [];
+  return [];
 }
 
-export function getApiErrorMessage(
-    error: unknown,
-): string {
-    const errors = getApiErrors(error);
+export function getApiErrorMessage(error: unknown): string {
+  const errors = getApiErrors(error);
 
-    if (errors.length > 0) {
-        return errors[0].message;
+  if (errors.length > 0) {
+    return errors[0].message;
+  }
+
+  if (isAxiosError(error)) {
+    if (!error.response) {
+      return "Could not connect to StockIt.";
     }
+  }
 
-    if (axios.isAxiosError(error)) {
-        if (!error.response) {
-            return "Could not connect to StockIt.";
-        }
-    }
-
-    return "Something went wrong.";
+  return "Something went wrong.";
 }

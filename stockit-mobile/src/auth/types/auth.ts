@@ -1,22 +1,22 @@
 export type LoginRequest = {
-    email: string;
-    password: string;
+  email: string;
+  password: string;
 };
 
 export type RegisterRequest = {
-    email: string;
-    password: string;
+  email: string;
+  password: string;
 };
 
 export type RefreshRequest = {
-    refreshToken: string;
+  refreshToken: string;
 };
 
 export type LogoutRequest = {
-    refreshToken: string;
+  refreshToken: string;
 };
 
 export type AuthTokens = {
-    accessToken: string;
-    refreshToken: string;
+  accessToken: string;
+  refreshToken: string;
 };
