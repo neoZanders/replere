@@ -1,4 +1,4 @@
-import { Redirect, Slot } from "expo-router";
+import { Redirect, Stack } from "expo-router";
 
 import { useAuth } from "@/auth/context/AuthContext";
 
@@ -10,8 +10,16 @@ export default function AppLayout() {
   }
 
   if (status === "unauthenticated") {
-    return <Redirect href="../(auth)/login" />;
+    return <Redirect href="/login" />;
   }
 
-  return <Slot />;
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+      }}
+    >
+      <Stack.Screen name="(tabs)" />
+    </Stack>
+  );
 }

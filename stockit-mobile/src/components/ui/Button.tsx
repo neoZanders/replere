@@ -17,22 +17,30 @@ type ButtonProps = {
 const variantStyles = {
   primary: {
     backgroundColor: colors.primary,
-    textColor: colors.surface,
+    textColor: colors.white,
+    borderColor: "transparent",
+    borderWidth: 0,
   },
 
   secondary: {
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.surface,
     textColor: colors.primary,
+    borderColor: colors.border,
+    borderWidth: 1,
   },
 
   destructive: {
     backgroundColor: colors.destructive,
-    textColor: colors.surface,
+    textColor: colors.white,
+    borderColor: "transparent",
+    borderWidth: 0,
   },
 
   ghost: {
     backgroundColor: "transparent",
     textColor: colors.primary,
+    borderColor: "transparent",
+    borderWidth: 0,
   },
 } as const;
 
@@ -61,6 +69,10 @@ export default function Button({
         styles.button,
         {
           backgroundColor: variantStyle.backgroundColor,
+
+          borderColor: variantStyle.borderColor,
+
+          borderWidth: variantStyle.borderWidth,
         },
         pressed && !isDisabled && styles.pressed,
         isDisabled && styles.disabled,
@@ -87,15 +99,21 @@ export default function Button({
 
 const styles = StyleSheet.create({
   button: {
+    width: "100%",
+
     height: 50,
-    borderRadius: 10,
+    minHeight: 50,
+
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 20,
+
+    paddingHorizontal: 16,
+
+    borderRadius: 10,
   },
 
   label: {
-    ...textStyles.button,
+    ...textStyles.bodyBold,
   },
 
   pressed: {

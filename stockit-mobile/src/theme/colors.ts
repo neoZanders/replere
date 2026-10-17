@@ -15,5 +15,6 @@ export const colors = {
   warning: "#8B5B2B",
   warningSurface: "#F5EBDC",
 
+  white: "#FFFFFF",
   disabled: "#93988F",
 } as const;
