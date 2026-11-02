@@ -2,11 +2,11 @@ services:
   postgres:
     image: postgres:17
     env_file:
-      - ./stockit-backend/.env.local
+      - ./replere-backend/.env.local
     ports:
       - "5432:5432"
     volumes:
-      - stockit-postgres-data:/var/lib/postgresql/data
+      - replere-postgres-data:/var/lib/postgresql/data
     healthcheck:
       test:
         [
@@ -19,9 +19,9 @@ services:
 
   backend:
     build:
-      context: ./stockit-backend
+      context: ./replere-backend
     env_file:
-      - ./stockit-backend/.env.local
+      - ./replere-backend/.env.local
     ports:
       - "8080:8080"
     depends_on:
@@ -31,7 +31,7 @@ services:
   ngrok:
     image: ngrok/ngrok:latest
     env_file:
-      - ./stockit-backend/.env.local
+      - ./replere-backend/.env.local
     command:
       - "http"
       - "backend:8080"
@@ -41,4 +41,4 @@ services:
       - "4040:4040"
 
 volumes:
-  stockit-postgres-data:
+  replere-postgres-data:

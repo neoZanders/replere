@@ -1,9 +1,9 @@
-# StockIt V1 Requirements Specification
+# Replere V1 Requirements Specification
 
 ## Version History
 
 **Requirements document version:** 1.1  
-**Target application release:** StockIt v1.0.0
+**Target application release:** Replere v1.0.0
 
 | Version | Date | Status | Main changes |
 |---|---|---|---|
@@ -14,9 +14,9 @@
 
 ## 1. Purpose
 
-StockIt is a full-stack pantry and recipe management application.
+Replere is a full-stack pantry and recipe management application.
 
-The purpose of StockIt is to help users:
+The purpose of Replere is to help users:
 
 - keep track of food and ingredients currently available at home;
 - manage recipes and their required ingredients;
@@ -24,7 +24,7 @@ The purpose of StockIt is to help users:
 - deduct ingredients when a recipe is cooked; and
 - determine which ingredients need to be purchased.
 
-StockIt V1 replaces the original desktop Java application with a client-server system consisting of:
+Replere V1 replaces the original desktop Java application with a client-server system consisting of:
 
 - a React Native mobile application built with Expo and TypeScript;
 - a Java/Spring Boot backend exposing a REST API; and
@@ -36,7 +36,7 @@ The backend owns business rules, authentication, authorization, quantity convers
 
 ## 2. V1 Goals
 
-StockIt V1 shall allow a user to:
+Replere V1 shall allow a user to:
 
 1. Create an account and authenticate securely.
 2. Maintain a digital representation of their pantry.
@@ -166,7 +166,7 @@ Users shall only be able to access or modify private resources belonging to thei
 
 ### FR-ITEM-01 — Shared item entity
 
-Ingredients and pantry products used by StockIt shall be represented by the shared `Item` entity.
+Ingredients and pantry products used by Replere shall be represented by the shared `Item` entity.
 
 The same `Item` shall be referenced from pantry entries and recipes rather than duplicating identity as free text.
 
@@ -1024,9 +1024,9 @@ The client and backend shall communicate via JSON over HTTP.
 The project may remain a monorepo containing at least:
 
 ```text
-stockit2/
-├── stockit-backend/
-├── stockit-mobile/
+replere/
+├── replere-backend/
+├── replere-mobile/
 ├── docs/
 └── README.md
 ```
@@ -1281,7 +1281,7 @@ The Expo/React Native mobile application itself is in scope for V1.
 
 ## 13. V1 Definition of Done
 
-StockIt V1 shall be considered complete when:
+Replere V1 shall be considered complete when:
 
 1. A user can create an account, log in, refresh authentication, and log out.
 2. Protected endpoints reject unauthenticated requests.
@@ -1298,8 +1298,8 @@ StockIt V1 shall be considered complete when:
 13. The mobile client renders pantry quantities and units returned by the backend.
 14. A user can create, view, edit, and delete recipes.
 15. Recipes can contain multiple measured items.
-16. StockIt can determine whether a recipe can currently be cooked.
-17. StockIt can identify missing or insufficient items.
+16. Replere can determine whether a recipe can currently be cooked.
+17. Replere can identify missing or insufficient items.
 18. Cooking a recipe deducts all required pantry quantities atomically.
 19. Failed cooking operations cannot partially modify pantry contents.
 20. A user can generate a shopping list from one or more recipes.
@@ -1312,4 +1312,5 @@ StockIt V1 shall be considered complete when:
 
 At that point, the application can be tagged and released as:
 
-**StockIt v1.0.0**
+**Replere v1.0.0**
+
