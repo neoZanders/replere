@@ -8,34 +8,32 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-public sealed interface Result<T>
-    permits Success, Failure, io.github.neoZanders.replere.common.result.TransactionalResult {
+public sealed interface Result<T> permits Success, Failure, TransactionalResult {
 
   static <T> Result<T> ok(T value) {
     Objects.requireNonNull(value, "Successful result value must not be null");
 
-    return new io.github.neoZanders.replere.common.result.Success<>(value);
+    return new Success<>(value);
   }
 
   static Result<Void> ok() {
-    return new io.github.neoZanders.replere.common.result.Success<>(null);
+    return new Success<>(null);
   }
 
-  static <T> Result<T> error(io.github.neoZanders.replere.common.error.Error error) {
+  static <T> Result<T> error(Error error) {
     Objects.requireNonNull(error, "Error must not be null");
 
-    return new io.github.neoZanders.replere.common.result.Failure<>(List.of(error));
+    return new Failure<>(List.of(error));
   }
 
-  static <T> Result<T> error(
-      Collection<? extends io.github.neoZanders.replere.common.error.Error> errors) {
-    return new io.github.neoZanders.replere.common.result.Failure<>(errors);
+  static <T> Result<T> error(Collection<? extends Error> errors) {
+    return new Failure<>(errors);
   }
 
-  static <T> Result<T> error(io.github.neoZanders.replere.common.error.Error... errors) {
+  static <T> Result<T> error(Error... errors) {
     Objects.requireNonNull(errors, "Errors must not be null");
 
-    return new io.github.neoZanders.replere.common.result.Failure<>(List.of(errors));
+    return new Failure<>(List.of(errors));
   }
 
   boolean isOk();
@@ -46,9 +44,9 @@ public sealed interface Result<T>
 
   T getValue();
 
-  io.github.neoZanders.replere.common.error.Error getError();
+  Error getError();
 
-  List<io.github.neoZanders.replere.common.error.Error> getErrors();
+  List<Error> getErrors();
 
   <R> Result<R> map(Function<? super T, ? extends R> mapper);
 
@@ -56,8 +54,7 @@ public sealed interface Result<T>
 
   Result<T> then(Consumer<? super T> consumer);
 
-  Result<T> onError(
-      Consumer<? super List<io.github.neoZanders.replere.common.error.Error>> consumer);
+  Result<T> onError(Consumer<? super List<Error>> consumer);
 
   <R> R fold(
       Function<? super T, ? extends R> onSuccess,

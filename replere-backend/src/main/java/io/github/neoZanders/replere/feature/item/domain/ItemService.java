@@ -18,21 +18,17 @@ public class ItemService {
   private final ItemRepository itemRepository;
 
   @Transactional
-  public TransactionalResult<Item> ensureItem(
-      String name,
-      io.github.neoZanders.replere.feature.item.domain.MeasurementType measurementType) {
+  public TransactionalResult<Item> ensureItem(String name, MeasurementType measurementType) {
     var maybeItem = itemRepository.findByNameIgnoreCase(name);
     if (maybeItem.isPresent()) {
-      io.github.neoZanders.replere.feature.item.domain.Item item = maybeItem.get();
+      Item item = maybeItem.get();
 
       return item.getMeasurementType().equals(measurementType)
           ? TransactionalResult.ok(item)
           : TransactionalResult.rollbackFor(Error.of(ErrorCode.CONFLICTING_MEASUREMENT_TYPES));
     }
 
-    return TransactionalResult.ok(
-        itemRepository.save(
-            io.github.neoZanders.replere.feature.item.domain.Item.of(name, measurementType)));
+    return TransactionalResult.ok(itemRepository.save(Item.of(name, measurementType)));
   }
 
   public Result<Item> getItem(Long itemId) {

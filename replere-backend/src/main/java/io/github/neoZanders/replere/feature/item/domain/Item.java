@@ -21,11 +21,9 @@ public class Item {
 
   @Enumerated(EnumType.STRING)
   @Column(name = "measurement_type")
-  private io.github.neoZanders.replere.feature.item.domain.MeasurementType measurementType;
+  private MeasurementType measurementType;
 
-  public static Item of(
-      String name,
-      io.github.neoZanders.replere.feature.item.domain.MeasurementType measurementType) {
+  public static Item of(String name, MeasurementType measurementType) {
     Item item = new Item();
     item.name = name;
     item.measurementType = measurementType;

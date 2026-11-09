@@ -58,6 +58,8 @@ dependencies {
 spotless {
 	java {
 		googleJavaFormat()
+		shortenFullyQualifiedTypes()
+		importOrder()
 		removeUnusedImports()
 		formatAnnotations()
 		trimTrailingWhitespace()

@@ -33,12 +33,12 @@ final class Failure<T> implements Result<T> {
   }
 
   @Override
-  public io.github.neoZanders.replere.common.error.Error getError() {
+  public Error getError() {
     return errors.getFirst();
   }
 
   @Override
-  public List<io.github.neoZanders.replere.common.error.Error> getErrors() {
+  public List<Error> getErrors() {
     return errors;
   }
 

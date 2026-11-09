@@ -15,8 +15,7 @@ public final class ErrorMapper {
 
     HttpStatus status = errors.getFirst().code().getStatus();
 
-    return new MappedError(
-        status, io.github.neoZanders.replere.common.web.ErrorResponse.of(status, errors));
+    return new MappedError(status, ErrorResponse.of(status, errors));
   }
 
   public record MappedError(HttpStatus status, ErrorResponse response) {}

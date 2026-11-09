@@ -6,27 +6,19 @@ import lombok.AllArgsConstructor;
 
 @AllArgsConstructor
 public enum MeasurementUnit {
-  GRAM(io.github.neoZanders.replere.feature.item.domain.MeasurementType.MASS, new BigDecimal("1")),
+  GRAM(MeasurementType.MASS, new BigDecimal("1")),
 
-  KILOGRAM(
-      io.github.neoZanders.replere.feature.item.domain.MeasurementType.MASS,
-      new BigDecimal("1000")),
+  KILOGRAM(MeasurementType.MASS, new BigDecimal("1000")),
 
-  MILLILITER(
-      io.github.neoZanders.replere.feature.item.domain.MeasurementType.VOLUME, new BigDecimal("1")),
+  MILLILITER(MeasurementType.VOLUME, new BigDecimal("1")),
 
-  DECILITER(
-      io.github.neoZanders.replere.feature.item.domain.MeasurementType.VOLUME,
-      new BigDecimal("100")),
+  DECILITER(MeasurementType.VOLUME, new BigDecimal("100")),
 
-  LITER(
-      io.github.neoZanders.replere.feature.item.domain.MeasurementType.VOLUME,
-      new BigDecimal("1000")),
+  LITER(MeasurementType.VOLUME, new BigDecimal("1000")),
 
-  PIECE(
-      io.github.neoZanders.replere.feature.item.domain.MeasurementType.COUNT, new BigDecimal("1"));
+  PIECE(MeasurementType.COUNT, new BigDecimal("1"));
 
-  public final io.github.neoZanders.replere.feature.item.domain.MeasurementType type;
+  public final MeasurementType type;
   private final BigDecimal baseUnitMultiplier;
 
   public BigDecimal toBaseUnit(BigDecimal quantity) {

@@ -16,8 +16,7 @@ import org.springframework.security.oauth2.jwt.*;
 public class JwtConfiguration {
 
   @Bean
-  SecretKey jwtSecretKey(
-      io.github.neoZanders.replere.feature.auth.security.JwtProperties properties) {
+  SecretKey jwtSecretKey(JwtProperties properties) {
     byte[] secret = Base64.getDecoder().decode(properties.secret());
 
     if (secret.length < 32) {
@@ -33,9 +32,7 @@ public class JwtConfiguration {
   }
 
   @Bean
-  JwtDecoder jwtDecoder(
-      SecretKey secretKey,
-      io.github.neoZanders.replere.feature.auth.security.JwtProperties properties) {
+  JwtDecoder jwtDecoder(SecretKey secretKey, JwtProperties properties) {
     NimbusJwtDecoder decoder =
         NimbusJwtDecoder.withSecretKey(secretKey).macAlgorithm(MacAlgorithm.HS256).build();
 

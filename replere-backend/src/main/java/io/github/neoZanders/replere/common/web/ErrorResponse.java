@@ -12,7 +12,7 @@ public record ErrorResponse(int status, List<ErrorDetail> errors) {
 
   public record ErrorDetail(String code, String message, String field) {
 
-    public static ErrorDetail from(io.github.neoZanders.replere.common.error.Error error) {
+    public static ErrorDetail from(Error error) {
       return new ErrorDetail(error.code().getCode(), error.message(), error.field());
     }
   }

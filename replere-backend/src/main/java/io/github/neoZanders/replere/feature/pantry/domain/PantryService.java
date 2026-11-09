@@ -83,8 +83,7 @@ public class PantryService {
                             setPantryItemRequest.quantity(), setPantryItemRequest.unit()))));
   }
 
-  private io.github.neoZanders.replere.feature.pantry.domain.PantryItem upsertPantryItem(
-      Item item, CurrentUser currentUser, Measurement measurement) {
+  private PantryItem upsertPantryItem(Item item, CurrentUser currentUser, Measurement measurement) {
     return pantryItemRepository
         .findByUserIdAndItemId(currentUser.getUserId(), item.getId())
         .map(
@@ -95,7 +94,7 @@ public class PantryService {
         .orElseGet(
             () ->
                 pantryItemRepository.save(
-                    io.github.neoZanders.replere.feature.pantry.domain.PantryItem.of(
+                    PantryItem.of(
                         currentUser.getUser(),
                         item,
                         measurement.unit().toBaseUnit(measurement.quantity()))));

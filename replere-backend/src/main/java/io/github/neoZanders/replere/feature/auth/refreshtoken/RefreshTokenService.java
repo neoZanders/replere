@@ -23,32 +23,27 @@ public class RefreshTokenService {
 
   private static final int TOKEN_BYTES = 32;
 
-  private final io.github.neoZanders.replere.feature.auth.refreshtoken.RefreshTokenRepository
-      refreshTokenRepository;
+  private final RefreshTokenRepository refreshTokenRepository;
   private final JwtProperties jwtProperties;
   private final Clock clock;
 
   private final SecureRandom secureRandom = new SecureRandom();
 
-  public io.github.neoZanders.replere.feature.auth.refreshtoken.IssuedRefreshToken issue(
-      User user) {
+  public IssuedRefreshToken issue(User user) {
     Instant now = clock.instant();
 
     String rawToken = generateToken();
     String tokenHash = hashToken(rawToken);
 
-    io.github.neoZanders.replere.feature.auth.refreshtoken.RefreshToken refreshToken =
-        io.github.neoZanders.replere.feature.auth.refreshtoken.RefreshToken.of(
-            user, tokenHash, now.plus(jwtProperties.refreshTokenTtl()), now);
+    RefreshToken refreshToken =
+        RefreshToken.of(user, tokenHash, now.plus(jwtProperties.refreshTokenTtl()), now);
 
     refreshTokenRepository.save(refreshToken);
 
-    return new io.github.neoZanders.replere.feature.auth.refreshtoken.IssuedRefreshToken(
-        user, rawToken);
+    return new IssuedRefreshToken(user, rawToken);
   }
 
-  public Result<io.github.neoZanders.replere.feature.auth.refreshtoken.IssuedRefreshToken> rotate(
-      String rawToken) {
+  public Result<IssuedRefreshToken> rotate(String rawToken) {
     if (rawToken == null || rawToken.isBlank()) {
       return Result.error(Error.of(ErrorCode.INVALID_REFRESH_TOKEN));
     }
@@ -61,7 +56,7 @@ public class RefreshTokenService {
       return Result.error(Error.of(ErrorCode.REFRESH_TOKEN_NOT_FOUND));
     }
 
-    io.github.neoZanders.replere.feature.auth.refreshtoken.RefreshToken current = maybeToken.get();
+    RefreshToken current = maybeToken.get();
     Instant now = clock.instant();
 
     if (current.isRevoked()) {

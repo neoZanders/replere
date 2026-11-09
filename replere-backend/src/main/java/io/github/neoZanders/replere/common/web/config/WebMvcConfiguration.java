@@ -10,8 +10,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @RequiredArgsConstructor
 public class WebMvcConfiguration implements WebMvcConfigurer {
 
-  private final io.github.neoZanders.replere.common.web.config.ErrorMapperArgumentResolver
-      errorMapperArgumentResolver;
+  private final ErrorMapperArgumentResolver errorMapperArgumentResolver;
 
   @Override
   public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {

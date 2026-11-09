@@ -1,3 +1,6 @@
 package io.github.neoZanders.replere.feature.auth.api.request;
 
-public record RegisterRequest(String email, String password) {}
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+
+public record RegisterRequest(@NotBlank @Email String email, @NotBlank String password) {}

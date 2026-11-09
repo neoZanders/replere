@@ -10,9 +10,8 @@ public class ApiResponse {
     this.response = response;
   }
 
-  public io.github.neoZanders.replere.integrationtest.util.ApiResponseAssertions then() {
-    return new io.github.neoZanders.replere.integrationtest.util.ApiResponseAssertions(
-        response.then());
+  public ApiResponseAssertions then() {
+    return new ApiResponseAssertions(response.then());
   }
 
   public Response raw() {
