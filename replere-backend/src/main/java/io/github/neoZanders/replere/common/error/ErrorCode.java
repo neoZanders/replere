@@ -9,15 +9,19 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
 
   // Alphabetical
-  CONFLICTING_MEASUREMENT_TYPES("Item already has another measurement type", HttpStatus.CONFLICT),
+  CONFLICTING_MEASUREMENT_TYPES(
+      "RequestItem already has another measurement type", HttpStatus.CONFLICT),
+  DUPLICATE_ITEM("Duplicate items in request", HttpStatus.BAD_REQUEST),
   EMAIL_TAKEN("Email already taken", HttpStatus.CONFLICT),
   INSUFFICIENT_QUANTITY("Insufficient quantity", HttpStatus.CONFLICT),
+  INVALID_COUNT_QUANTITY("Counts must have integer quantity", HttpStatus.BAD_REQUEST),
   INVALID_CREDENTIALS("Invalid email or password", HttpStatus.UNAUTHORIZED),
   INVALID_MEASUREMENT("Invalid measurement", HttpStatus.BAD_REQUEST),
   INVALID_REFRESH_TOKEN("Invalid refresh token", HttpStatus.UNAUTHORIZED),
-  ITEM_ALREADY_EXISTS("Item already exists", HttpStatus.CONFLICT),
-  ITEM_NOT_FOUND("Item not found", HttpStatus.NOT_FOUND),
+  ITEM_ALREADY_EXISTS("RequestItem already exists", HttpStatus.CONFLICT),
+  ITEM_NOT_FOUND("RequestItem not found", HttpStatus.NOT_FOUND),
   PANTRY_ITEM_NOT_FOUND("Pantry item not found", HttpStatus.NOT_FOUND),
+  RECIPE_NOT_FOUND("Recipe not found", HttpStatus.NOT_FOUND),
   REFRESH_TOKEN_EXPIRED("Refresh token expired", HttpStatus.UNAUTHORIZED),
   REFRESH_TOKEN_NOT_FOUND("Refresh token not found", HttpStatus.UNAUTHORIZED),
   REFRESH_TOKEN_REVOKED("Refresh token revoked", HttpStatus.UNAUTHORIZED),

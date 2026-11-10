@@ -21,23 +21,20 @@ public class AuthController {
   public HttpResponse<AuthResponse> register(
       @RequestBody RegisterRequest request, ErrorMapper errorMapper) {
     return HttpResponse.fromResult(
-        authService.register(request.email(), request.password()),
-        errorMapper);
+        authService.register(request.email(), request.password()), errorMapper);
   }
 
   @PostMapping("/login")
   public HttpResponse<AuthResponse> login(
       @RequestBody LoginRequest request, ErrorMapper errorMapper) {
     return HttpResponse.fromResult(
-        authService.login(request.email(), request.password()),
-        errorMapper);
+        authService.login(request.email(), request.password()), errorMapper);
   }
 
   @PostMapping("/refresh")
   public HttpResponse<AuthResponse> refresh(
       @RequestBody RefreshTokenRequest request, ErrorMapper errorMapper) {
-    return HttpResponse.fromResult(
-        authService.refresh(request.refreshToken()), errorMapper);
+    return HttpResponse.fromResult(authService.refresh(request.refreshToken()), errorMapper);
   }
 
   @PostMapping("/logout")

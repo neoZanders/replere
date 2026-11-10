@@ -74,11 +74,12 @@ public class AuthService {
       return TransactionalResult.error(rotation.getErrors());
     }
     IssuedRefreshToken refreshToken = rotation.getValue();
-    return TransactionalResult.ok(AuthResponse.of(
-        new AuthTokens(
-            accessTokenService.issue(refreshToken.user()),
-            refreshToken.value(),
-            accessTokenService.expiresInSeconds())));
+    return TransactionalResult.ok(
+        AuthResponse.of(
+            new AuthTokens(
+                accessTokenService.issue(refreshToken.user()),
+                refreshToken.value(),
+                accessTokenService.expiresInSeconds())));
   }
 
   @Transactional

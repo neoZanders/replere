@@ -24,4 +24,8 @@ public enum MeasurementUnit {
   public BigDecimal fromBaseUnit(BigDecimal quantity) {
     return quantity.divide(baseUnitMultiplier, 3, RoundingMode.HALF_UP);
   }
+
+  public boolean isCompatibleWith(MeasurementType measurementType) {
+    return this.type == measurementType;
+  }
 }

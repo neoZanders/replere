@@ -38,7 +38,7 @@ public class PantryService {
                 .findAllByUserId(currentUser.getUserId(), pageable)
                 .map(
                     pantryItem ->
-                        PantryItemResponse.from(
+                        PantryItemResponse.of(
                             pantryItem,
                             measurementDisplayService.toDisplayMeasurement(
                                 pantryItem.getQuantity(),
@@ -59,7 +59,7 @@ public class PantryService {
                         createPantryItemRequest.quantity(), createPantryItemRequest.unit())))
         .map(
             pantryItem ->
-                PantryItemResponse.from(
+                PantryItemResponse.of(
                     pantryItem,
                     new Measurement(
                         createPantryItemRequest.quantity(), createPantryItemRequest.unit())));
@@ -80,7 +80,7 @@ public class PantryService {
                             setPantryItemRequest.quantity(), setPantryItemRequest.unit())))
             .map(
                 pantryItem ->
-                    PantryItemResponse.from(
+                    PantryItemResponse.of(
                         pantryItem,
                         new Measurement(
                             setPantryItemRequest.quantity(), setPantryItemRequest.unit()))));
@@ -114,7 +114,7 @@ public class PantryService {
                   new Measurement(
                       updatePantryItemRequest.quantity(), updatePantryItemRequest.unit());
               pantryItem.adjustQuantity(measurement.unit().toBaseUnit(measurement.quantity()));
-              return TransactionalResult.ok(PantryItemResponse.from(pantryItem, measurement));
+              return TransactionalResult.ok(PantryItemResponse.of(pantryItem, measurement));
             })
         .orElse(TransactionalResult.error(Error.of(ErrorCode.PANTRY_ITEM_NOT_FOUND)));
   }
