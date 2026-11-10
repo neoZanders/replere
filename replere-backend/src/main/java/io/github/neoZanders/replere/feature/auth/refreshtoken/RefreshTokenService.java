@@ -24,22 +24,20 @@ public class RefreshTokenService {
   private static final int TOKEN_BYTES = 32;
 
   private final RefreshTokenRepository refreshTokenRepository;
+
   private final JwtProperties jwtProperties;
+
   private final Clock clock;
 
   private final SecureRandom secureRandom = new SecureRandom();
 
   public IssuedRefreshToken issue(User user) {
     Instant now = clock.instant();
-
     String rawToken = generateToken();
     String tokenHash = hashToken(rawToken);
-
     RefreshToken refreshToken =
         RefreshToken.of(user, tokenHash, now.plus(jwtProperties.refreshTokenTtl()), now);
-
     refreshTokenRepository.save(refreshToken);
-
     return new IssuedRefreshToken(user, rawToken);
   }
 
@@ -47,28 +45,20 @@ public class RefreshTokenService {
     if (rawToken == null || rawToken.isBlank()) {
       return Result.error(Error.of(ErrorCode.INVALID_REFRESH_TOKEN));
     }
-
     String tokenHash = hashToken(rawToken);
-
     var maybeToken = refreshTokenRepository.findByTokenHashWithUserForUpdate(tokenHash);
-
     if (maybeToken.isEmpty()) {
       return Result.error(Error.of(ErrorCode.REFRESH_TOKEN_NOT_FOUND));
     }
-
     RefreshToken current = maybeToken.get();
     Instant now = clock.instant();
-
     if (current.isRevoked()) {
       return Result.error(Error.of(ErrorCode.REFRESH_TOKEN_REVOKED));
     }
-
     if (current.isExpired(now)) {
       return Result.error(Error.of(ErrorCode.REFRESH_TOKEN_EXPIRED));
     }
-
     current.revoke(now);
-
     return Result.ok(issue(current.getUser()));
   }
 
@@ -76,9 +66,7 @@ public class RefreshTokenService {
     if (rawToken == null || rawToken.isBlank()) {
       return;
     }
-
     String tokenHash = hashToken(rawToken);
-
     refreshTokenRepository
         .findByTokenHash(tokenHash)
         .ifPresent(token -> token.revoke(clock.instant()));
@@ -91,18 +79,14 @@ public class RefreshTokenService {
   private String generateToken() {
     byte[] bytes = new byte[TOKEN_BYTES];
     secureRandom.nextBytes(bytes);
-
     return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
   }
 
   private String hashToken(String rawToken) {
     try {
       MessageDigest digest = MessageDigest.getInstance("SHA-256");
-
       byte[] hash = digest.digest(rawToken.getBytes(StandardCharsets.UTF_8));
-
       return HexFormat.of().formatHex(hash);
-
     } catch (NoSuchAlgorithmException exception) {
       throw new IllegalStateException("SHA-256 is unavailable", exception);
     }

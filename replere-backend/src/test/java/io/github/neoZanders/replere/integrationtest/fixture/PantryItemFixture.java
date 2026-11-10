@@ -15,14 +15,11 @@ public class PantryItemFixture {
   private final PantryItemRepository pantryItemRepository;
 
   public PantryItem create(User user, Item item) {
-
     return create(user, item, new BigDecimal("1"));
   }
 
   public PantryItem create(User user, Item item, BigDecimal baseQuantity) {
-
     PantryItem pantryItem = PantryItem.of(user, item, baseQuantity);
-
     return pantryItemRepository.saveAndFlush(pantryItem);
   }
 }

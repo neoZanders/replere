@@ -9,13 +9,14 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 public interface PantryItemRepository extends JpaRepository<PantryItem, Long> {
+
   @Query(
       """
-    SELECT pi
-    FROM PantryItem pi
-    JOIN FETCH pi.item
-    WHERE pi.user.id = :userId
-    """)
+        SELECT pi
+        FROM PantryItem pi
+        JOIN FETCH pi.item
+        WHERE pi.user.id = :userId
+        """)
   Page<PantryItem> findAllByUserId(UUID userId, Pageable pageable);
 
   Optional<PantryItem> findByUserIdAndItemId(UUID userId, Long itemId);

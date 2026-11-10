@@ -10,6 +10,7 @@ final class DefaultCurrentUser
     implements io.github.neoZanders.replere.feature.auth.security.currentuser.CurrentUser {
 
   private final UUID userId;
+
   private final UserRepository userRepository;
 
   private User user;
@@ -27,7 +28,6 @@ final class DefaultCurrentUser
               .findById(userId)
               .orElseThrow(() -> new IllegalStateException("Authenticated user no longer exists"));
     }
-
     return user;
   }
 }

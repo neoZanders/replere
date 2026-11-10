@@ -16,30 +16,25 @@ public class DatabaseCleaner {
 
   public void clean() {
     ensureTestDatabase();
-
     List<String> tables =
         jdbcTemplate.queryForList(
             """
-                SELECT tablename
-                FROM pg_tables
-                WHERE schemaname = 'public'
-                  AND tablename <> 'flyway_schema_history'
-                """,
+            SELECT tablename
+            FROM pg_tables
+            WHERE schemaname = 'public'
+              AND tablename <> 'flyway_schema_history'
+            """,
             String.class);
-
     if (tables.isEmpty()) {
       return;
     }
-
     String tableNames =
         tables.stream().map(this::qualifiedTableName).collect(Collectors.joining(", "));
-
     jdbcTemplate.execute("TRUNCATE TABLE " + tableNames + " RESTART IDENTITY CASCADE");
   }
 
   private void ensureTestDatabase() {
     String databaseName = jdbcTemplate.queryForObject("SELECT current_database()", String.class);
-
     if (!TEST_DATABASE_NAME.equals(databaseName)) {
       throw new IllegalStateException("Refusing to clean non-test database: " + databaseName);
     }

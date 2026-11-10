@@ -16,9 +16,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
   @Override
   public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-
     String normalizedEmail = User.normalizeEmail(email);
-
     return userRepository
         .findByEmail(normalizedEmail)
         .map(io.github.neoZanders.replere.feature.auth.security.UserPrincipal::from)

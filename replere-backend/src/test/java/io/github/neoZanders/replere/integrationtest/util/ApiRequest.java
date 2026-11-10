@@ -9,7 +9,6 @@ public class ApiRequest {
 
   public ApiRequest(RequestSpecification baseRequestSpecification, String authorizationHeader) {
     this.request = RestAssured.given().spec(baseRequestSpecification);
-
     if (authorizationHeader != null) {
       this.request.header("Authorization", authorizationHeader);
     }

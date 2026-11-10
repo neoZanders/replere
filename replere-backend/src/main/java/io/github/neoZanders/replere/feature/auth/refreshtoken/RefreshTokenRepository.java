@@ -20,21 +20,21 @@ public interface RefreshTokenRepository
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query(
       """
-            SELECT rt
-            FROM RefreshToken rt
-            JOIN FETCH rt.user
-            WHERE rt.tokenHash = :tokenHash
-            """)
+        SELECT rt
+        FROM RefreshToken rt
+        JOIN FETCH rt.user
+        WHERE rt.tokenHash = :tokenHash
+        """)
   Optional<io.github.neoZanders.replere.feature.auth.refreshtoken.RefreshToken>
       findByTokenHashWithUserForUpdate(@Param("tokenHash") String tokenHash);
 
   @Modifying
   @Query(
       """
-            UPDATE RefreshToken rt
-            SET rt.revokedAt = :now
-            WHERE rt.user.id = :userId
-              AND rt.revokedAt IS NULL
-            """)
+        UPDATE RefreshToken rt
+        SET rt.revokedAt = :now
+        WHERE rt.user.id = :userId
+          AND rt.revokedAt IS NULL
+        """)
   void revokeAllByUserId(@Param("userId") UUID userId, @Param("now") Instant now);
 }

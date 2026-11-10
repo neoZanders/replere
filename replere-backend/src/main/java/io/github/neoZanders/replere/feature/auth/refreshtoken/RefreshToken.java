@@ -36,12 +36,10 @@ public class RefreshToken {
 
   public static RefreshToken of(User user, String tokenHash, Instant expiresAt, Instant createdAt) {
     RefreshToken token = new RefreshToken();
-
     token.user = user;
     token.tokenHash = tokenHash;
     token.expiresAt = expiresAt;
     token.createdAt = createdAt;
-
     return token;
   }
 

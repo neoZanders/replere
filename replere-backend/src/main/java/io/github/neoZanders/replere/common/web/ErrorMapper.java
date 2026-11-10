@@ -12,9 +12,7 @@ public final class ErrorMapper {
     if (errors == null || errors.isEmpty()) {
       throw new IllegalArgumentException("Cannot map an empty error list");
     }
-
     HttpStatus status = errors.getFirst().code().getStatus();
-
     return new MappedError(status, ErrorResponse.of(status, errors));
   }
 

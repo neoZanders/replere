@@ -25,10 +25,8 @@ public class User {
 
   public static User of(String email, String passwordHash) {
     User user = new User();
-
     user.email = normalizeEmail(email);
     user.passwordHash = passwordHash;
-
     return user;
   }
 

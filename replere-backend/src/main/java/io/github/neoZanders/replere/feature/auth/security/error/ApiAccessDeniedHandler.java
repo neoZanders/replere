@@ -31,7 +31,6 @@ public class ApiAccessDeniedHandler implements AccessDeniedHandler {
       HttpServletResponse response,
       AccessDeniedException accessDeniedException)
       throws IOException, ServletException {
-
     constructor.construct(response, Error.of(ErrorCode.FORBIDDEN));
   }
 }

@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 class AuthControllerIntegrationTest extends IntegrationTestBase {
+
   private static final String REGISTER_ENDPOINT = "/auth/register";
 
   @Autowired private UserFixture userFixture;
@@ -35,9 +36,7 @@ class AuthControllerIntegrationTest extends IntegrationTestBase {
   void testRegister__validRequest__returnsSuccess() {
     String email = "test@example.com";
     String password = "Password123!";
-
     RegisterRequest request = new RegisterRequest(email, password);
-
     asGuest()
         .body(request)
         .post(REGISTER_ENDPOINT)
@@ -46,13 +45,9 @@ class AuthControllerIntegrationTest extends IntegrationTestBase {
         .body("accessToken", not(blankOrNullString()))
         .body("refreshToken", not(blankOrNullString()))
         .body("expiresIn", greaterThan(0));
-
     User user = userRepository.findByEmail(email).orElseThrow();
-
     assertEquals(email, user.getEmail());
-
     assertTrue(passwordEncoder.matches(password, user.getPasswordHash()));
-
     assertEquals(1, refreshTokenRepository.count());
   }
 
@@ -61,9 +56,7 @@ class AuthControllerIntegrationTest extends IntegrationTestBase {
     String email = "test@example.com";
     String password = "Password123!";
     userFixture.create(email, password);
-
     RegisterRequest request = new RegisterRequest(email, password);
-
     asGuest()
         .body(request)
         .post("/auth/register")
@@ -71,7 +64,6 @@ class AuthControllerIntegrationTest extends IntegrationTestBase {
         .assertConflict()
         .body("status", equalTo(409))
         .body("errors[0].code", equalTo("EMAIL_TAKEN"));
-
     assertEquals(1, userRepository.count());
   }
 
@@ -80,9 +72,7 @@ class AuthControllerIntegrationTest extends IntegrationTestBase {
     String email = "test@example.com";
     String password = "Password123!";
     userFixture.create(email, password);
-
     LoginRequest request = new LoginRequest(email, password);
-
     asGuest()
         .body(request)
         .post("/auth/login")
@@ -91,7 +81,6 @@ class AuthControllerIntegrationTest extends IntegrationTestBase {
         .body("accessToken", not(blankOrNullString()))
         .body("refreshToken", not(blankOrNullString()))
         .body("expiresIn", greaterThan(0));
-
     assertEquals(1, refreshTokenRepository.count());
   }
 
@@ -100,9 +89,7 @@ class AuthControllerIntegrationTest extends IntegrationTestBase {
     String email = "test@example.com";
     String password = "Password123!";
     userFixture.create(email, password);
-
     LoginRequest request = new LoginRequest(email, "wrong-password");
-
     asGuest()
         .body(request)
         .post("/auth/login")
@@ -110,7 +97,6 @@ class AuthControllerIntegrationTest extends IntegrationTestBase {
         .assertUnauthorized()
         .body("status", equalTo(401))
         .body("errors[0].code", equalTo("INVALID_CREDENTIALS"));
-
     assertEquals(0, refreshTokenRepository.count());
   }
 
@@ -118,7 +104,6 @@ class AuthControllerIntegrationTest extends IntegrationTestBase {
   void testLogin__unknownEmail__returnsUnauthorized() {
     String password = "Password123!";
     LoginRequest request = new LoginRequest("fake@example.com", password);
-
     asGuest()
         .body(request)
         .post("/auth/login")
@@ -126,7 +111,6 @@ class AuthControllerIntegrationTest extends IntegrationTestBase {
         .assertUnauthorized()
         .body("status", equalTo(401))
         .body("errors[0].code", equalTo("INVALID_CREDENTIALS"));
-
     assertEquals(0, refreshTokenRepository.count());
   }
 
@@ -135,11 +119,8 @@ class AuthControllerIntegrationTest extends IntegrationTestBase {
     String email = "test@example.com";
     String password = "Password123!";
     User user = userFixture.create(email, password);
-
     CreatedRefreshToken refreshToken = refreshTokenFixture.createValid(user);
-
     RefreshTokenRequest request = new RefreshTokenRequest(refreshToken.rawToken());
-
     asGuest()
         .body(request)
         .post("/auth/refresh")
@@ -149,12 +130,9 @@ class AuthControllerIntegrationTest extends IntegrationTestBase {
         .body("refreshToken", not(blankOrNullString()))
         .body("refreshToken", not(equalTo(refreshToken.rawToken())))
         .body("expiresIn", greaterThan(0));
-
     RefreshToken oldToken =
         refreshTokenRepository.findById(refreshToken.entity().getId()).orElseThrow();
-
     assertNotNull(oldToken.getRevokedAt());
-
     assertEquals(2, refreshTokenRepository.count());
   }
 
@@ -163,11 +141,8 @@ class AuthControllerIntegrationTest extends IntegrationTestBase {
     String email = "test@example.com";
     String password = "Password123!";
     User user = userFixture.create(email, password);
-
     CreatedRefreshToken refreshToken = refreshTokenFixture.createExpired(user);
-
     RefreshTokenRequest request = new RefreshTokenRequest(refreshToken.rawToken());
-
     asGuest()
         .body(request)
         .post("/auth/refresh")
@@ -175,12 +150,9 @@ class AuthControllerIntegrationTest extends IntegrationTestBase {
         .assertUnauthorized()
         .body("status", equalTo(401))
         .body("errors[0].code", equalTo("REFRESH_TOKEN_EXPIRED"));
-
     RefreshToken storedToken =
         refreshTokenRepository.findById(refreshToken.entity().getId()).orElseThrow();
-
     assertNull(storedToken.getRevokedAt());
-
     assertEquals(1, refreshTokenRepository.count());
   }
 
@@ -189,11 +161,8 @@ class AuthControllerIntegrationTest extends IntegrationTestBase {
     String email = "test@example.com";
     String password = "Password123!";
     User user = userFixture.create(email, password);
-
     CreatedRefreshToken refreshToken = refreshTokenFixture.createRevoked(user);
-
     RefreshTokenRequest request = new RefreshTokenRequest(refreshToken.rawToken());
-
     asGuest()
         .body(request)
         .post("/auth/refresh")
@@ -201,14 +170,12 @@ class AuthControllerIntegrationTest extends IntegrationTestBase {
         .assertUnauthorized()
         .body("status", equalTo(401))
         .body("errors[0].code", equalTo("REFRESH_TOKEN_REVOKED"));
-
     assertEquals(1, refreshTokenRepository.count());
   }
 
   @Test
   void testRefresh__unknownRefreshToken__returnsUnauthorized() {
     RefreshTokenRequest request = new RefreshTokenRequest("unknown-refresh-token");
-
     asGuest()
         .body(request)
         .post("/auth/refresh")
@@ -216,7 +183,6 @@ class AuthControllerIntegrationTest extends IntegrationTestBase {
         .assertUnauthorized()
         .body("status", equalTo(401))
         .body("errors[0].code", equalTo("REFRESH_TOKEN_NOT_FOUND"));
-
     assertEquals(0, refreshTokenRepository.count());
   }
 
@@ -225,25 +191,18 @@ class AuthControllerIntegrationTest extends IntegrationTestBase {
     String email = "test@example.com";
     String password = "Password123!";
     User user = userFixture.create(email, password);
-
     CreatedRefreshToken refreshToken = refreshTokenFixture.createValid(user);
-
     RefreshTokenRequest request = new RefreshTokenRequest(refreshToken.rawToken());
-
     asGuest().body(request).post("/auth/logout").then().assertSuccess();
-
     RefreshToken storedToken =
         refreshTokenRepository.findById(refreshToken.entity().getId()).orElseThrow();
-
     assertNotNull(storedToken.getRevokedAt());
   }
 
   @Test
   void testLogout__unknownRefreshToken__returnsSuccess() {
     RefreshTokenRequest request = new RefreshTokenRequest("unknown-refresh-token");
-
     asGuest().body(request).post("/auth/logout").then().assertSuccess();
-
     assertEquals(0, refreshTokenRepository.count());
   }
 }

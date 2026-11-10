@@ -31,7 +31,6 @@ public abstract class IntegrationTestBase {
   @BeforeEach
   void setUpIntegrationTest() {
     databaseCleaner.clean();
-
     baseRequestSpecification =
         new RequestSpecBuilder()
             .setBaseUri("http://localhost")

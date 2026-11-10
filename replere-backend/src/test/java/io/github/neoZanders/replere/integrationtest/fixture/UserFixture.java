@@ -14,6 +14,7 @@ public class UserFixture {
   public static final String DEFAULT_PASSWORD = "Password123!";
 
   private final UserRepository userRepository;
+
   private final PasswordEncoder passwordEncoder;
 
   public User create() {
@@ -25,9 +26,7 @@ public class UserFixture {
   }
 
   public User create(String email, String password) {
-
     User user = User.of(email, passwordEncoder.encode(password));
-
     return userRepository.saveAndFlush(user);
   }
 

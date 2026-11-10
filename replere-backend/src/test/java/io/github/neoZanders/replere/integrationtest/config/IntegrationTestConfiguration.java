@@ -9,9 +9,10 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @TestConfiguration(proxyBeanMethods = false)
 public class IntegrationTestConfiguration {
+
+  @SuppressWarnings("resource")
   @Bean
   @ServiceConnection
-  @SuppressWarnings("resource")
   PostgreSQLContainer postgresContainer() {
     return new PostgreSQLContainer("postgres:17-alpine")
         .withDatabaseName("replere_test")

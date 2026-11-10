@@ -15,7 +15,6 @@ public class ApiResponseAssertions {
 
   public ApiResponseAssertions assertSuccess() {
     response.statusCode(allOf(greaterThanOrEqualTo(200), lessThan(300)));
-
     return this;
   }
 

@@ -31,7 +31,6 @@ public class ApiAuthenticationEntryPoint implements AuthenticationEntryPoint {
       HttpServletResponse response,
       AuthenticationException authException)
       throws IOException, ServletException {
-
     constructor.construct(response, Error.of(ErrorCode.UNAUTHORIZED));
   }
 }

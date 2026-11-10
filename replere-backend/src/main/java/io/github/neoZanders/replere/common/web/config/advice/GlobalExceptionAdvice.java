@@ -39,7 +39,6 @@ public class GlobalExceptionAdvice {
                         constraintViolation.getMessage(),
                         constraintViolation.getPropertyPath().toString()))
             .toList();
-
     return HttpResponse.fromErrors(validationErrors, errorMapper);
   }
 }

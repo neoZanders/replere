@@ -33,15 +33,11 @@ public class CurrentUserArgumentResolver implements HandlerMethodArgumentResolve
       NativeWebRequest webRequest,
       WebDataBinderFactory binderFactory) {
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
     if (!(authentication instanceof JwtAuthenticationToken jwtAuthentication)) {
       throw new IllegalStateException("CurrentUser requires JWT authentication");
     }
-
     String subject = jwtAuthentication.getToken().getSubject();
-
     UUID userId = UUID.fromString(subject);
-
     return new io.github.neoZanders.replere.feature.auth.security.currentuser.DefaultCurrentUser(
         userId, userRepository);
   }

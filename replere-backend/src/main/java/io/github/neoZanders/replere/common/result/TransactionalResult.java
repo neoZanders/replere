@@ -44,21 +44,18 @@ public final class TransactionalResult<T>
 
   public static <T> TransactionalResult<T> rollbackFor(Error error) {
     markRollbackOnly();
-
     return new TransactionalResult<>(
         io.github.neoZanders.replere.common.result.Result.error(error));
   }
 
   public static <T> TransactionalResult<T> rollbackFor(Collection<? extends Error> errors) {
     markRollbackOnly();
-
     return new TransactionalResult<>(
         io.github.neoZanders.replere.common.result.Result.error(errors));
   }
 
   public static <T> TransactionalResult<T> rollbackFor(Error... errors) {
     markRollbackOnly();
-
     return new TransactionalResult<>(
         io.github.neoZanders.replere.common.result.Result.error(errors));
   }
@@ -68,18 +65,14 @@ public final class TransactionalResult<T>
     if (result instanceof TransactionalResult<?> transactionalResult) {
       @SuppressWarnings("unchecked")
       TransactionalResult<T> typed = (TransactionalResult<T>) transactionalResult;
-
       if (typed.isError()) {
         markRollbackOnly();
       }
-
       return typed;
     }
-
     if (result.isError()) {
       markRollbackOnly();
     }
-
     return new TransactionalResult<>(result);
   }
 

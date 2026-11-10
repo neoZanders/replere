@@ -12,7 +12,6 @@ public sealed interface Result<T> permits Success, Failure, TransactionalResult 
 
   static <T> Result<T> ok(T value) {
     Objects.requireNonNull(value, "Successful result value must not be null");
-
     return new Success<>(value);
   }
 
@@ -22,7 +21,6 @@ public sealed interface Result<T> permits Success, Failure, TransactionalResult 
 
   static <T> Result<T> error(Error error) {
     Objects.requireNonNull(error, "Error must not be null");
-
     return new Failure<>(List.of(error));
   }
 
@@ -32,7 +30,6 @@ public sealed interface Result<T> permits Success, Failure, TransactionalResult 
 
   static <T> Result<T> error(Error... errors) {
     Objects.requireNonNull(errors, "Errors must not be null");
-
     return new Failure<>(List.of(errors));
   }
 

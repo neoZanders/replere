@@ -22,7 +22,6 @@ public enum ErrorCode {
   REFRESH_TOKEN_NOT_FOUND("Refresh token not found", HttpStatus.UNAUTHORIZED),
   REFRESH_TOKEN_REVOKED("Refresh token revoked", HttpStatus.UNAUTHORIZED),
   USER_NOT_FOUND("User not found", HttpStatus.NOT_FOUND),
-
   // Generic HTTP/application errors
   BAD_REQUEST("Bad request", HttpStatus.BAD_REQUEST),
   FORBIDDEN("Forbidden", HttpStatus.FORBIDDEN),
@@ -31,6 +30,7 @@ public enum ErrorCode {
   UNAUTHORIZED("Invalid credentials", HttpStatus.UNAUTHORIZED);
 
   private final String message;
+
   private final HttpStatus status;
 
   public String getCode() {

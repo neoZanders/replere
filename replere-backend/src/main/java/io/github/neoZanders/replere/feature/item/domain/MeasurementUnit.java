@@ -7,18 +7,14 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public enum MeasurementUnit {
   GRAM(MeasurementType.MASS, new BigDecimal("1")),
-
   KILOGRAM(MeasurementType.MASS, new BigDecimal("1000")),
-
   MILLILITER(MeasurementType.VOLUME, new BigDecimal("1")),
-
   DECILITER(MeasurementType.VOLUME, new BigDecimal("100")),
-
   LITER(MeasurementType.VOLUME, new BigDecimal("1000")),
-
   PIECE(MeasurementType.COUNT, new BigDecimal("1"));
 
   public final MeasurementType type;
+
   private final BigDecimal baseUnitMultiplier;
 
   public BigDecimal toBaseUnit(BigDecimal quantity) {

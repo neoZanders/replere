@@ -18,11 +18,9 @@ public class JwtConfiguration {
   @Bean
   SecretKey jwtSecretKey(JwtProperties properties) {
     byte[] secret = Base64.getDecoder().decode(properties.secret());
-
     if (secret.length < 32) {
       throw new IllegalStateException("JWT secret must contain at least 256 bits");
     }
-
     return new SecretKeySpec(secret, "HmacSHA256");
   }
 
@@ -35,23 +33,18 @@ public class JwtConfiguration {
   JwtDecoder jwtDecoder(SecretKey secretKey, JwtProperties properties) {
     NimbusJwtDecoder decoder =
         NimbusJwtDecoder.withSecretKey(secretKey).macAlgorithm(MacAlgorithm.HS256).build();
-
     OAuth2TokenValidator<Jwt> issuerValidator =
         JwtValidators.createDefaultWithIssuer(properties.issuer());
-
     OAuth2TokenValidator<Jwt> audienceValidator =
         jwt -> {
           if (jwt.getAudience().contains(properties.audience())) {
             return OAuth2TokenValidatorResult.success();
           }
-
           return OAuth2TokenValidatorResult.failure(
               new OAuth2Error("invalid_token", "Required audience is missing", null));
         };
-
     decoder.setJwtValidator(
         new DelegatingOAuth2TokenValidator<>(issuerValidator, audienceValidator));
-
     return decoder;
   }
 }

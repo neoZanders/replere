@@ -23,36 +23,34 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthService {
 
   private final UserRepository userRepository;
+
   private final PasswordEncoder passwordEncoder;
+
   private final AuthenticationManager authenticationManager;
+
   private final AccessTokenService accessTokenService;
+
   private final RefreshTokenService refreshTokenService;
 
   @Transactional
   public TransactionalResult<AuthTokens> register(String email, String password) {
     String normalizedEmail = User.normalizeEmail(email);
-
     if (userRepository.existsByEmail(normalizedEmail)) {
       return TransactionalResult.error(Error.of(ErrorCode.EMAIL_TAKEN));
     }
-
     User user = User.of(normalizedEmail, passwordEncoder.encode(password));
-
     try {
       userRepository.saveAndFlush(user);
     } catch (DataIntegrityViolationException exception) {
       return TransactionalResult.rollbackFor(Error.of(ErrorCode.EMAIL_TAKEN));
     }
-
     return TransactionalResult.ok(issueTokens(user));
   }
 
   @Transactional
   public TransactionalResult<AuthTokens> login(String email, String password) {
     String normalizedEmail = User.normalizeEmail(email);
-
     Authentication authentication;
-
     try {
       authentication =
           authenticationManager.authenticate(
@@ -60,28 +58,21 @@ public class AuthService {
     } catch (AuthenticationException exception) {
       return TransactionalResult.error(Error.of(ErrorCode.INVALID_CREDENTIALS));
     }
-
     UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
-
     var maybeUser = userRepository.findById(principal.userId());
-
     if (maybeUser.isEmpty()) {
       return TransactionalResult.error(Error.of(ErrorCode.INVALID_CREDENTIALS));
     }
-
     return TransactionalResult.ok(issueTokens(maybeUser.get()));
   }
 
   @Transactional
   public TransactionalResult<AuthTokens> refresh(String rawRefreshToken) {
     Result<IssuedRefreshToken> rotation = refreshTokenService.rotate(rawRefreshToken);
-
     if (rotation.isError()) {
       return TransactionalResult.error(rotation.getErrors());
     }
-
     IssuedRefreshToken refreshToken = rotation.getValue();
-
     return TransactionalResult.ok(
         new AuthTokens(
             accessTokenService.issue(refreshToken.user()),
@@ -92,13 +83,11 @@ public class AuthService {
   @Transactional
   public TransactionalResult<Void> logout(String rawRefreshToken) {
     refreshTokenService.revoke(rawRefreshToken);
-
     return TransactionalResult.ok();
   }
 
   private AuthTokens issueTokens(User user) {
     IssuedRefreshToken refreshToken = refreshTokenService.issue(user);
-
     return new AuthTokens(
         accessTokenService.issue(user),
         refreshToken.value(),

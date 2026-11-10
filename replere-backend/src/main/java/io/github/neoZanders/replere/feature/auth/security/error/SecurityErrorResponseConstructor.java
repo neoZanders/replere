@@ -16,18 +16,14 @@ import tools.jackson.databind.json.JsonMapper;
 public class SecurityErrorResponseConstructor {
 
   private final ErrorMapper errorMapper;
+
   private final JsonMapper jsonMapper;
 
   public void construct(HttpServletResponse response, Error error) throws IOException {
-
     ErrorMapper.MappedError mapped = errorMapper.map(List.of(error));
-
     response.setStatus(mapped.status().value());
-
     response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-
     response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-
     jsonMapper.writeValue(response.getOutputStream(), mapped.response());
   }
 }

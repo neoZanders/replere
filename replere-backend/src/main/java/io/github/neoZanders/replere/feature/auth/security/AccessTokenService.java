@@ -14,12 +14,13 @@ import org.springframework.stereotype.Service;
 public class AccessTokenService {
 
   private final JwtEncoder jwtEncoder;
+
   private final JwtProperties jwtProperties;
+
   private final Clock clock;
 
   public String issue(User user) {
     Instant now = clock.instant();
-
     JwtClaimsSet claims =
         JwtClaimsSet.builder()
             .issuer(jwtProperties.issuer())
@@ -28,9 +29,7 @@ public class AccessTokenService {
             .issuedAt(now)
             .expiresAt(now.plus(jwtProperties.accessTokenTtl()))
             .build();
-
     JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
-
     return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
   }
 

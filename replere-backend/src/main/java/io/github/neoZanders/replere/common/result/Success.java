@@ -38,23 +38,19 @@ final class Success<T> implements Result<T> {
   @Override
   public <R> Result<R> map(Function<? super T, ? extends R> mapper) {
     Objects.requireNonNull(mapper, "Mapper must not be null");
-
     return Result.ok(mapper.apply(value));
   }
 
   @Override
   public <R> Result<R> flatMap(Function<? super T, Result<R>> mapper) {
     Objects.requireNonNull(mapper, "Mapper must not be null");
-
     return Objects.requireNonNull(mapper.apply(value), "Result mapper must not return null");
   }
 
   @Override
   public Result<T> then(Consumer<? super T> consumer) {
     Objects.requireNonNull(consumer, "Consumer must not be null");
-
     consumer.accept(value);
-
     return this;
   }
 
@@ -62,7 +58,6 @@ final class Success<T> implements Result<T> {
   public Result<T> onError(
       Consumer<? super List<io.github.neoZanders.replere.common.error.Error>> consumer) {
     Objects.requireNonNull(consumer, "Consumer must not be null");
-
     return this;
   }
 
@@ -72,7 +67,6 @@ final class Success<T> implements Result<T> {
       Function<? super List<Error>, ? extends R> onError) {
     Objects.requireNonNull(onSuccess);
     Objects.requireNonNull(onError);
-
     return onSuccess.apply(value);
   }
 
@@ -84,7 +78,6 @@ final class Success<T> implements Result<T> {
   @Override
   public T orElseGet(Supplier<? extends T> supplier) {
     Objects.requireNonNull(supplier);
-
     return value;
   }
 }

@@ -27,7 +27,6 @@ public class SecurityConfiguration {
       ApiAuthenticationEntryPoint authenticationEntryPoint,
       ApiAccessDeniedHandler accessDeniedHandler)
       throws Exception {
-
     return http.csrf(AbstractHttpConfigurer::disable)
         .sessionManagement(
             session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -67,9 +66,7 @@ public class SecurityConfiguration {
   AuthenticationManager authenticationManager(
       UserDetailsService userDetailsService, PasswordEncoder passwordEncoder) {
     DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
-
     provider.setPasswordEncoder(passwordEncoder);
-
     return new ProviderManager(provider);
   }
 

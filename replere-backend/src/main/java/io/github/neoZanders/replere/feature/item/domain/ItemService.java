@@ -22,12 +22,10 @@ public class ItemService {
     var maybeItem = itemRepository.findByNameIgnoreCase(name);
     if (maybeItem.isPresent()) {
       Item item = maybeItem.get();
-
       return item.getMeasurementType().equals(measurementType)
           ? TransactionalResult.ok(item)
           : TransactionalResult.rollbackFor(Error.of(ErrorCode.CONFLICTING_MEASUREMENT_TYPES));
     }
-
     return TransactionalResult.ok(itemRepository.save(Item.of(name, measurementType)));
   }
 

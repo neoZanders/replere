@@ -23,8 +23,11 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class PantryService {
+
   private final ItemService itemService;
+
   private final MeasurementDisplayService measurementDisplayService;
+
   private final PantryItemRepository pantryItemRepository;
 
   public Result<PageResponse<PantryItemResponse>> listPantry(

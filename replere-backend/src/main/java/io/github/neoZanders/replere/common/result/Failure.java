@@ -14,11 +14,9 @@ final class Failure<T> implements Result<T> {
 
   Failure(Collection<? extends io.github.neoZanders.replere.common.error.Error> errors) {
     Objects.requireNonNull(errors, "Errors must not be null");
-
     if (errors.isEmpty()) {
       throw new IllegalArgumentException("Failed result must contain at least one error");
     }
-
     this.errors = List.copyOf(errors);
   }
 
@@ -45,21 +43,18 @@ final class Failure<T> implements Result<T> {
   @Override
   public <R> Result<R> map(Function<? super T, ? extends R> mapper) {
     Objects.requireNonNull(mapper, "Mapper must not be null");
-
     return Result.error(errors);
   }
 
   @Override
   public <R> Result<R> flatMap(Function<? super T, Result<R>> mapper) {
     Objects.requireNonNull(mapper, "Mapper must not be null");
-
     return Result.error(errors);
   }
 
   @Override
   public Result<T> then(Consumer<? super T> consumer) {
     Objects.requireNonNull(consumer, "Consumer must not be null");
-
     return this;
   }
 
@@ -67,9 +62,7 @@ final class Failure<T> implements Result<T> {
   public Result<T> onError(
       Consumer<? super List<io.github.neoZanders.replere.common.error.Error>> consumer) {
     Objects.requireNonNull(consumer, "Consumer must not be null");
-
     consumer.accept(errors);
-
     return this;
   }
 
@@ -79,7 +72,6 @@ final class Failure<T> implements Result<T> {
       Function<? super List<Error>, ? extends R> onError) {
     Objects.requireNonNull(onSuccess);
     Objects.requireNonNull(onError);
-
     return onError.apply(errors);
   }
 
@@ -91,7 +83,6 @@ final class Failure<T> implements Result<T> {
   @Override
   public T orElseGet(Supplier<? extends T> supplier) {
     Objects.requireNonNull(supplier);
-
     return supplier.get();
   }
 }

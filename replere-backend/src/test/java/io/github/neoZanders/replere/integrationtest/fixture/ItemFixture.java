@@ -22,9 +22,7 @@ public class ItemFixture {
   }
 
   public Item create(String name, MeasurementType measurementType) {
-
     Item item = Item.of(name, measurementType);
-
     return itemRepository.saveAndFlush(item);
   }
 }
