@@ -4,7 +4,7 @@ import io.github.neoZanders.replere.feature.auth.domain.AuthTokens;
 
 public record AuthResponse(String accessToken, String refreshToken, long expiresIn) {
 
-  public static AuthResponse from(AuthTokens tokens) {
+  public static AuthResponse of(AuthTokens tokens) {
     return new AuthResponse(tokens.accessToken(), tokens.refreshToken(), tokens.expiresInSeconds());
   }
 }

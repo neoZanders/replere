@@ -4,6 +4,7 @@ import io.github.neoZanders.replere.common.error.Error;
 import io.github.neoZanders.replere.common.error.ErrorCode;
 import io.github.neoZanders.replere.common.result.Result;
 import io.github.neoZanders.replere.common.result.TransactionalResult;
+import io.github.neoZanders.replere.feature.auth.api.response.AuthResponse;
 import io.github.neoZanders.replere.feature.auth.refreshtoken.*;
 import io.github.neoZanders.replere.feature.auth.security.*;
 import io.github.neoZanders.replere.feature.user.domain.User;
@@ -33,7 +34,7 @@ public class AuthService {
   private final RefreshTokenService refreshTokenService;
 
   @Transactional
-  public TransactionalResult<AuthTokens> register(String email, String password) {
+  public TransactionalResult<AuthResponse> register(String email, String password) {
     String normalizedEmail = User.normalizeEmail(email);
     if (userRepository.existsByEmail(normalizedEmail)) {
       return TransactionalResult.error(Error.of(ErrorCode.EMAIL_TAKEN));
@@ -44,11 +45,11 @@ public class AuthService {
     } catch (DataIntegrityViolationException exception) {
       return TransactionalResult.rollbackFor(Error.of(ErrorCode.EMAIL_TAKEN));
     }
-    return TransactionalResult.ok(issueTokens(user));
+    return TransactionalResult.ok(AuthResponse.of(issueTokens(user)));
   }
 
   @Transactional
-  public TransactionalResult<AuthTokens> login(String email, String password) {
+  public TransactionalResult<AuthResponse> login(String email, String password) {
     String normalizedEmail = User.normalizeEmail(email);
     Authentication authentication;
     try {
@@ -63,21 +64,21 @@ public class AuthService {
     if (maybeUser.isEmpty()) {
       return TransactionalResult.error(Error.of(ErrorCode.INVALID_CREDENTIALS));
     }
-    return TransactionalResult.ok(issueTokens(maybeUser.get()));
+    return TransactionalResult.ok(AuthResponse.of(issueTokens(maybeUser.get())));
   }
 
   @Transactional
-  public TransactionalResult<AuthTokens> refresh(String rawRefreshToken) {
+  public TransactionalResult<AuthResponse> refresh(String rawRefreshToken) {
     Result<IssuedRefreshToken> rotation = refreshTokenService.rotate(rawRefreshToken);
     if (rotation.isError()) {
       return TransactionalResult.error(rotation.getErrors());
     }
     IssuedRefreshToken refreshToken = rotation.getValue();
-    return TransactionalResult.ok(
+    return TransactionalResult.ok(AuthResponse.of(
         new AuthTokens(
             accessTokenService.issue(refreshToken.user()),
             refreshToken.value(),
-            accessTokenService.expiresInSeconds()));
+            accessTokenService.expiresInSeconds())));
   }
 
   @Transactional

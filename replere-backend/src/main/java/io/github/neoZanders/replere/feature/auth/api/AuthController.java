@@ -21,7 +21,7 @@ public class AuthController {
   public HttpResponse<AuthResponse> register(
       @RequestBody RegisterRequest request, ErrorMapper errorMapper) {
     return HttpResponse.fromResult(
-        authService.register(request.email(), request.password()).map(AuthResponse::from),
+        authService.register(request.email(), request.password()),
         errorMapper);
   }
 
@@ -29,7 +29,7 @@ public class AuthController {
   public HttpResponse<AuthResponse> login(
       @RequestBody LoginRequest request, ErrorMapper errorMapper) {
     return HttpResponse.fromResult(
-        authService.login(request.email(), request.password()).map(AuthResponse::from),
+        authService.login(request.email(), request.password()),
         errorMapper);
   }
 
@@ -37,7 +37,7 @@ public class AuthController {
   public HttpResponse<AuthResponse> refresh(
       @RequestBody RefreshTokenRequest request, ErrorMapper errorMapper) {
     return HttpResponse.fromResult(
-        authService.refresh(request.refreshToken()).map(AuthResponse::from), errorMapper);
+        authService.refresh(request.refreshToken()), errorMapper);
   }
 
   @PostMapping("/logout")
