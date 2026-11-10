@@ -57,6 +57,10 @@ dependencies {
 
 spotless {
 	java {
+		custom 'reorderClassAnnotations', {
+			new AnnotationFormatter().format(it)
+		}
+
 		googleJavaFormat()
 		shortenFullyQualifiedTypes()
 		importOrder()
