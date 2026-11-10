@@ -14,7 +14,7 @@ public class ItemFixture {
   private final ItemRepository itemRepository;
 
   public Item create() {
-    return create("RequestItem-" + UUID.randomUUID(), MeasurementType.COUNT);
+    return create("Item-" + UUID.randomUUID(), MeasurementType.COUNT);
   }
 
   public Item create(String name) {
