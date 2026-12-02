@@ -6,6 +6,8 @@ import io.github.neoZanders.replere.common.web.PageResponse;
 import io.github.neoZanders.replere.feature.auth.security.currentuser.CurrentUser;
 import io.github.neoZanders.replere.feature.recipe.api.request.CreateRecipeRequest;
 import io.github.neoZanders.replere.feature.recipe.api.request.UpdateRecipeRequest;
+import io.github.neoZanders.replere.feature.recipe.api.response.AvailableRecipesResponse;
+import io.github.neoZanders.replere.feature.recipe.api.response.MissingRecipeItemsResponse;
 import io.github.neoZanders.replere.feature.recipe.api.response.RecipeDetailsResponse;
 import io.github.neoZanders.replere.feature.recipe.api.response.RecipeSummaryResponse;
 import io.github.neoZanders.replere.feature.recipe.domain.RecipeService;
@@ -53,5 +55,18 @@ public class RecipeController {
   public HttpResponse<Void> deleteRecipe(
       @PathVariable("recipe-id") Long recipeId, CurrentUser currentUser, ErrorMapper errorMapper) {
     return HttpResponse.fromResult(recipeService.deleteRecipe(recipeId, currentUser), errorMapper);
+  }
+
+  @GetMapping("/available")
+  public HttpResponse<AvailableRecipesResponse> listAvailableRecipes(
+      CurrentUser currentUser, ErrorMapper errorMapper) {
+    return HttpResponse.fromResult(recipeService.getAvailableRecipes(currentUser), errorMapper);
+  }
+
+  @GetMapping("/{recipe-id}/missing-ingredients")
+  public HttpResponse<MissingRecipeItemsResponse> getMissingRecipeItems(
+      @PathVariable("recipe-id") Long recipeId, CurrentUser currentUser, ErrorMapper errorMapper) {
+    return HttpResponse.fromResult(
+        recipeService.getMissingRecipeItems(recipeId, currentUser), errorMapper);
   }
 }

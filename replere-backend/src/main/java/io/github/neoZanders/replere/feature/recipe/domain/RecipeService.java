@@ -13,20 +13,16 @@ import io.github.neoZanders.replere.feature.item.domain.Item;
 import io.github.neoZanders.replere.feature.item.domain.MeasurementDisplayService;
 import io.github.neoZanders.replere.feature.item.domain.MeasurementUnit;
 import io.github.neoZanders.replere.feature.item.persistence.ItemRepository;
+import io.github.neoZanders.replere.feature.pantry.domain.PantryItem;
+import io.github.neoZanders.replere.feature.pantry.persistence.PantryItemRepository;
 import io.github.neoZanders.replere.feature.recipe.api.request.CreateRecipeRequest;
 import io.github.neoZanders.replere.feature.recipe.api.request.RequestItem;
 import io.github.neoZanders.replere.feature.recipe.api.request.UpdateRecipeRequest;
-import io.github.neoZanders.replere.feature.recipe.api.response.RecipeDetailsProjection;
-import io.github.neoZanders.replere.feature.recipe.api.response.RecipeDetailsResponse;
-import io.github.neoZanders.replere.feature.recipe.api.response.RecipeItemResponse;
-import io.github.neoZanders.replere.feature.recipe.api.response.RecipeSummaryResponse;
+import io.github.neoZanders.replere.feature.recipe.api.response.*;
 import io.github.neoZanders.replere.feature.recipe.peristence.RecipeItemRepository;
 import io.github.neoZanders.replere.feature.recipe.peristence.RecipeRepository;
 import java.math.BigDecimal;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -40,6 +36,8 @@ public class RecipeService {
   private final ItemRepository itemRepository;
 
   private final MeasurementDisplayService measurementDisplayService;
+
+  private final PantryItemRepository pantryItemRepository;
 
   private final RecipeItemRepository recipeItemRepository;
 
@@ -218,5 +216,62 @@ public class RecipeService {
   public TransactionalResult<Void> deleteRecipe(Long recipeId, CurrentUser currentUser) {
     recipeRepository.deleteByIdAndOwnerId(recipeId, currentUser.getUserId());
     return TransactionalResult.ok();
+  }
+
+  public Result<AvailableRecipesResponse> getAvailableRecipes(CurrentUser currentUser) {
+    Map<Item, BigDecimal> pantryItemQuantitiesByItem = new HashMap<>();
+    return Result.ok(
+            recipeRepository.findByOwnerId(currentUser.getUserId()).stream()
+                .filter(
+                    recipe -> {
+                      for (RecipeItem recipeItem : recipe.getItems()) {
+                        if (pantryItemQuantitiesByItem
+                                .computeIfAbsent(
+                                    recipeItem.getItem(),
+                                    item ->
+                                        pantryItemRepository
+                                            .findByUserIdAndItemId(
+                                                currentUser.getUserId(), item.getId())
+                                            .map(PantryItem::getQuantity)
+                                            .orElse(BigDecimal.ZERO))
+                                .compareTo(recipeItem.getQuantity())
+                            < 0) {
+                          return false;
+                        }
+                      }
+                      return true;
+                    })
+                .toList())
+        .map(AvailableRecipesResponse::of);
+  }
+
+  public Result<MissingRecipeItemsResponse> getMissingRecipeItems(
+      Long recipeId, CurrentUser currentUser) {
+    return Result.fromOptional(
+            recipeRepository.findByIdAndOwnerId(recipeId, currentUser.getUserId()),
+            Error.of(ErrorCode.RECIPE_NOT_FOUND))
+        .map(
+            recipe -> {
+              Map<Item, BigDecimal> missingQuantitiesByItem = new HashMap<>();
+              recipe
+                  .getItems()
+                  .forEach(
+                      recipeItem ->
+                          pantryItemRepository
+                              .findByUserIdAndItemId(
+                                  currentUser.getUserId(), recipeItem.getItem().getId())
+                              .ifPresentOrElse(
+                                  pantryItem ->
+                                      missingQuantitiesByItem.put(
+                                          recipeItem.getItem(),
+                                          recipeItem
+                                              .getQuantity()
+                                              .subtract(pantryItem.getQuantity())
+                                              .max(BigDecimal.ZERO)),
+                                  () ->
+                                      missingQuantitiesByItem.put(
+                                          recipeItem.getItem(), recipeItem.getQuantity())));
+              return MissingRecipeItemsResponse.of(missingQuantitiesByItem);
+            });
   }
 }
